@@ -548,12 +548,14 @@ const NightCast=(()=>{
   stacked:['重檐客','头顶多了两层悬空的帽檐。'],
   sweet:['糖画客','拿糖葫芦的成年摊主戴着没有五官的糖画面罩。'],
   swirl:['旋糖客','举着棒棒糖的成年摊主戴着没有五官的糖画面罩。'],
+  gang:['花臂追兵','卷袖夹克、墨纹袖套，握拳从楼梯直冲门内。'],
+  hunter:['兜帽追兵','戴着竖缝银面罩，压低身子加速闯门。'],
   stair:['急阶客','从第一阶就跑向门口，脚步密而快。'],
   wrongMark:['错签客','胸前标记与本轮提示不符。'],
   wrongCount:['错数客','再核对一遍本轮提示和胸前标记。'],
   wrongTurn:['错时客','胸前标记没有对上本轮提示。']
  };
- const normal={rush:'sprint',bolt:'sister',stair:'sprint',fakeA1:'aunt',leak:'rider',laces:'rider',nod:'uncle',shake:'uncle',wrongCat:'cat',wrongParcel:'parcel',wrongUmbrella:'umbrella',wrongElectric:'electric',wrongAunt:'aunt',wrongRider:'rider',second:'parcel',redEcho:'umbrella'};
+ const normal={gang:'sprint',hunter:'sister',rush:'sprint',bolt:'sister',stair:'sprint',fakeA1:'aunt',leak:'rider',laces:'rider',nod:'uncle',shake:'uncle',wrongCat:'cat',wrongParcel:'parcel',wrongUmbrella:'umbrella',wrongElectric:'electric',wrongAunt:'aunt',wrongRider:'rider',second:'parcel',redEcho:'umbrella'};
  const labels={rush:'折返跑者',bolt:'快步来客',fakeA1:'绣鞋客',leak:'漏底客',laces:'拖带客',nod:'反话点头客',shake:'反话摇头客',second:'多影客',redEcho:'鞋影客',wrongCat:'借伞人',wrongParcel:'寻猫人',wrongUmbrella:'送汤人',wrongElectric:'抱花人',wrongAunt:'送果人',wrongRider:'提靴人'};
  const prefix=['巷尾','蓝线','南台','藤廊','铜街','灯塔','月巷'];
  const profiles=[],byId={};
@@ -568,9 +570,9 @@ const NightCast=(()=>{
   ['wrongMark','wrongCount','wrongTurn','shake','second','fakeA1']
  ];
  const cast=chapters.map((c,k)=>{
-   const bad=[...graph,k%2?'bolt':'rush',...last[k]];
+   const bad=[...graph,k%2?'bolt':'rush',...last[k],'gang','hunter'];
    const build=(kind,i,odd)=>{
-     const role=odd?[1,5,4,3,7,8,2,9,7,8,7,8,0,12,13,14,10,6][i]:i;
+     const role=odd?[1,5,4,3,7,8,2,9,7,8,7,8,0,12,13,14,10,6,7,8][i]:i;
      const rig=odd?normal[kind]||rigs[role]:kind;
      const ref=rigs[role]===rig?role:rigs.indexOf(rig);
      let age=faces[ref],series=(k+Math.floor(ref/5)+(odd?1:0))%3;
@@ -579,13 +581,15 @@ const NightCast=(()=>{
      if(odd&&i===8)age=k%2?10:2;
      if(odd&&i===9)age=k%2?1:9;
      if(odd&&i===10)age=k%2?6:0;
+     if(kind==='gang')age=[2,1,3,0,4,2,3][k];
+     if(kind==='hunter')age=6+k%5;
      const fid=(ref<9&&!odd&&k===0)?['rider','parcel','aunt','uncle','umbrella','electric','cat','sprint','sister'].indexOf(rig):9+age+series*12;
      const hat=(i*5+k*3+(odd?2:0))%16;
      const id=(k+1)+(odd?'X':'R')+String(i+1).padStart(2,'0');
      const name=odd?prefix[k]+(forms[kind]?.[0]||labels[kind]):c.people[ref];
      const gesture=k===2&&!odd&&[2,3,10,14].includes(i)?(i===3||i===14?'nod':'shake'):null;
-     const spoken=gesture==='nod'?'看，我在点头。':gesture==='shake'?'看，我在摇头。':kind==='sweet'?'糖葫芦刚做好。':kind==='swirl'?'给你留了颗糖。':c.speech[ref];
-     const p={id,name,night:k+1,slot:i,kind,rig,odd,ref,fid,hat,gesture,wear:rig==='rider'?'骑行盔':hats[hat],line:'“'+spoken+'”',age,sex:age>5?'女':'男',figure:((k*3+i*7)%9-4)/100};
+     const spoken=kind==='gang'?'花臂追兵直冲门内！':kind==='hunter'?'兜帽追兵直冲门内！':gesture==='nod'?'看，我在点头。':gesture==='shake'?'看，我在摇头。':kind==='sweet'?'糖葫芦刚做好。':kind==='swirl'?'给你留了颗糖。':c.speech[ref];
+     const p={id,name,night:k+1,slot:i,kind,rig,odd,ref,fid,hat,gesture,wear:kind==='gang'?'墨纹袖套、卷袖夹克':kind==='hunter'?'折边兜帽、竖缝面罩':rig==='rider'?'骑行盔':hats[hat],line:'“'+spoken+'”',age,sex:age>5?'女':'男',figure:((k*3+i*7)%9-4)/100};
      byId[id]=p;profiles.push(p);return p
    };
    return {good:rigs.map((a,i)=>build(a,i,false)),odd:bad.map((a,i)=>build(a,i,true))}
@@ -650,7 +654,8 @@ const Night=(()=>{
   const empty=k=>['landing','oxford','peony','canvas','mirrorMan','mirrorShoes','tracks'].includes(k);
   const images={...normal,second:'parcel',redEcho:'umbrella'};
   const lock=.32;
-  const runs=k=>k==='rush'||k==='bolt'||k==='stair';
+  const pursuer=k=>k==='gang'||k==='hunter';
+  const runs=k=>pursuer(k)||k==='rush'||k==='bolt'||k==='stair';
   const tempo={rider:4.28,parcel:4.92,aunt:6.06,uncle:5.72,electric:5.21,umbrella:4.72,cat:5.46,sprint:3.88,sister:4.14};
   // Retain the deck's original draw count. Rhythm and impacts are generated
   // from a private stream so replaying a checkpoint never rerolls a visitor.
@@ -671,18 +676,18 @@ const Night=(()=>{
   function score(v,style){
     const {kind,night:n,profile,salt,jitter,a,b,speech}=v;
     const rng=stream(salt),base=profile?.rig||images[kind]||({fakeA1:'aunt',leak:'rider',laces:'rider'})[kind]||kind;
-    const chase=style==='charge',stair=kind==='stair',hurry=style==='brisk'||style==='dash';
+    const chase=style==='charge',stair=kind==='stair'||pursuer(kind),hurry=style==='brisk'||style==='dash';
     const pivot=stair?0:chase?4+Math.floor(rng()*3):style==='dash'?2+Math.floor(rng()*3):5;
     const pause=style==='hesitate'?.24+.36*rng():chase&&!stair&&rng()<.43?.19+.18*rng():0;
     const speed=style==='dash'?.66:style==='brisk'?.73:style==='hesitate'?.94:style==='intro'?.94:.87;
     const duration=(tempo[base]||5)*speed*(1-.023*(n-1))*(.92+.15*jitter);
     const times=[0],weights=[];
     const warn=stair?0:(1.28+.61*(runs(kind)?a:rng()))*(pivot/5)*(1-.02*(n-1));
-    const rush=stair?2.58-.078*n+.16*a:1.89-.079*n+.17*(runs(kind)?b:rng());
+    const rush=stair?(kind==='gang'?2.68:kind==='hunter'?2.43:2.58)-.078*n+.16*a:1.89-.079*n+.17*(runs(kind)?b:rng());
     let total=0;
     for(let i=1;i<=11;i++){
       const relative=(i-pivot)/(11-pivot);
-      const weight=chase?1.34-.63*relative:style==='dash'?i<=pivot?1.37:i<9?.66:1.29:i<6?.97:1.025;
+      const weight=chase?(kind==='gang'?1.14-.27*relative:kind==='hunter'?1.42-.82*relative:1.34-.63*relative):style==='dash'?i<=pivot?1.37:i<9?.66:1.29:i<6?.97:1.025;
       weights.push(weight*(.953+.094*rng()));
       if(!chase||i>pivot)total+=weights[i-1]
     }
@@ -737,6 +742,18 @@ const Night=(()=>{
         sidestep(v,rng()<.5?-1:1,1.96+rng()*1.13)
       }
     }
+    // Reuse two visible costume slots before the ninth guest. Old checkpoint
+    // seeds still put every civilian, delayed arrival and empty landing in place.
+    const end=deck.reduce((j,v,i)=>v.profile&&!v.profile.odd?i:j,-1);
+    const indices=shuffle(deck.map((_,i)=>i).filter(i=>i<end&&!deck[i].side&&devices.includes(deck[i].kind)),rng);
+    const pair=shuffle(cast.cast[n-1].odd.filter(p=>pursuer(p.kind)),rng);
+    for(const [j,p] of pair.entries()){
+      const rank=i=>(i<5?10:0)+(pursuer(deck[i-1]?.kind)||pursuer(deck[i+1]?.kind)?6:0)
+        +(deck[i].chase!==(j===0)?2:0)+(deck[i-1]?.chase||deck[i+1]?.chase?1:0);
+      indices.sort((a,b)=>rank(a)-rank(b));
+      const i=indices.shift(),slot=deck[i];
+      deck[i]=pace(p.kind,n,stream(slot.salt),p,slot.roll)
+    }
     return deck
   }
   // At first the landing behaves exactly like a genuinely empty one. The
@@ -750,7 +767,7 @@ const Night=(()=>{
   function collision(v,remaining){
     if(!danger(v)||empty(v.kind)||remaining+1e-7<lock)return [];
     const elapsed=v.limit-remaining;
-    if(v.chase?elapsed+1e-7<v.cue||elapsed<.09:remaining>1.14&&!(v.side&&elapsed>.18))return [];
+    if(v.chase?elapsed+1e-7<v.cue||elapsed<.09&&!pursuer(v.kind):remaining>1.14&&!(v.side&&elapsed>.18))return [];
     const rng=stream(v.salt^0x8b25f103);
     const count=2+Math.floor(rng()*3)+(v.night>=5&&rng()<.28?1:0);
     const urgency=Math.max(0,1-(remaining-lock)/1.35);
@@ -774,7 +791,7 @@ const Night=(()=>{
   }
   function itinerary(night=1,r=Math.random,extra=false){
     const n=night===8?1+Math.floor(r()*7):night,first=night===1&&!extra;
-    const {good,odd}=cast.cast[n-1];
+    const {good,odd:allOdd}=cast.cast[n-1],odd=allOdd.filter(p=>!pursuer(p.kind));
     const people=shuffle(good.slice(),r);
     if(first)people.unshift(...people.splice(people.indexOf(good[0]),1));
     // Draw on-screen visitors separately from the unoccupied doorstep events.
@@ -853,7 +870,7 @@ const Night=(()=>{
       if(g.age>=length)change(g,'next')
     }
   }
-  return {target,entryTime,devices,sidestep,score,direction,impact,collision,runs,pace,stage,lock,empty,photos,images,itinerary,begin,danger,act,canInvite,invite,tick,clues,face,names,normal};
+  return {target,entryTime,devices,sidestep,score,direction,impact,collision,pursuer,runs,pace,stage,lock,empty,photos,images,itinerary,begin,danger,act,canInvite,invite,tick,clues,face,names,normal};
 })();
 if(typeof module!=='undefined')module.exports=Night;
 
@@ -938,9 +955,13 @@ const Foley=(()=>{
       hit(1369*p,.11,.083*f/(1+j),at+.018,0,.84)
     }
   }
-  function step(i,run,brisk){
+  function step(i,run,brisk,kind){
     const near=Math.min(1,i/10),amp=.47+.64*near;
-    const p=1+(i%2?.041:-.038);
+    const p=(1+(i%2?.041:-.038))*(kind==='gang'?.87:kind==='hunter'?1.16:1);
+    if(kind==='gang'&&i%2){
+      hit(1980*p,.097,.095*amp,.06,1.2);hit(2820*p,.083,.083*amp,.103,1.6)
+    }
+    if(kind==='hunter'&&i>5)hit(1470*p,.126,.114*amp,.052,2.2);
     const force=amp*(run?1.25:brisk?1.02:.86);
     hit((run?114:103)*p,.245,.32*force,0,0,.49);
     hit((344+near*324)*p,.122,.3*force,.01,1.22);
@@ -1283,7 +1304,11 @@ function doorCatch(leaf,x,side,depth){
    grip.position.x=x-side*.109*(1-jam);
    grip.position.y=1.344+.024*jam;
    grip.position.z=depth-.106*(1-jam);
-   grip.rotation.z=side*(.26*(1-jam)+.11)
+   grip.rotation.z=side*(.26*(1-jam)+.11);
+   if(grip.visible&&active?.grasp){
+     for(let o=leaf;o;o=o.parent)if(!o.visible)return;
+     active.grasp(grip.localToWorld(V(.106,-.049,-.17)),jam)
+   }
  })
 }
 function doorway(){
@@ -1574,9 +1599,9 @@ function hand(parent,skin,carry='rest'){
 
 // Continuous rings, transported along a bent shoulder/elbow or hip/knee chain.
 function flex(parent,fabric,skin=null,trouser=false,scale=1){
- const N=quality>.8?32:22,K=quality>.8?42:28,cut=K*5/14,uv=[],idx=[],points=[],material=skin?[fabric,skin]:fabric;
+ const N=quality>.8?32:22,K=quality>.8?42:28,print=skin?.userData?.sleeve,cut=K*5/14,uv=[],idx=[],points=[],material=skin?[fabric,skin]:fabric;
  for(let i=0;i<=K;i++)for(let j=0;j<=N;j++){
-   const q=i*(N+1)+j;points.push(0,0,0);uv.push(.5+.49*sin((j/N-.5)*TAU),1-i/K);
+   const q=i*(N+1)+j;points.push(0,0,0);uv.push(print?j/N:.5+.49*sin((j/N-.5)*TAU),print?(K-i)/(K-cut):1-i/K);
    if(i&&j)idx.push(q-N-2,q,q-N-1,q-N-2,q-1,q);
  }
  const geom=geo(points,uv,idx);
@@ -1604,6 +1629,7 @@ function flex(parent,fabric,skin=null,trouser=false,scale=1){
      if(trouser&&i<5)width=[.04,.059,.072,.082,.089][i];
      if(!trouser&&i<5)width=[.021,.042,.059,.068,.071][i];
      if(skin&&i>=cut)width=.031+.017*sin((t-.26)*PI*1.53);
+     if(print){width*=1.24;if(i>=cut-3&&i<cut)width+=.007+.003*cos(i*3);if(i===cut||i===K-1)width+=.003}
      for(let j=0;j<=N;j++){
        const phi=(j/N-.5)*TAU;
        const fold=(skin&&i>=cut?.003:.035)*(sin(4*phi+i*2.45)+.78*cos(7*phi-i*.78)+.63*sin(i*3+phi));
@@ -2023,6 +2049,7 @@ function blossom(obj,x,y,z,size,color){
 function insignia(p,torso,m){
  if(!m?.value)return;
  const b=group(torso,0,p.rig==='cat'?.468:.397,p.rig==='cat'?.171:.17);
+ if(Night.pursuer(p.kind))b.position.set(0,.193,.207);
  if(p.rig==='cat'){b.position.x=-.102;b.scale.setScalar(.76)}
  const gold=metalGold(),enamel=shine(0x222728);
  if(m.rule===2){
@@ -2048,8 +2075,96 @@ function insignia(p,torso,m){
  batch(b)
 }
 function plainPetal(){return new T.MeshLambertMaterial({color:0xffde93,emissive:0xa87339})}
+// The print wraps the moving forearm in its own UV space. Bound edges
+// and contrasting overlock stitches separate the fabric from the skin.
+function inkSleeve(){
+ const print=finish('surf',(c,w,h)=>{
+   c.fillStyle='#c79565';c.fillRect(0,0,w,h);
+   for(let i=0;i<6;i++)for(let j=-1;j<4;j++){
+     c.save();c.translate((j+.5*(i%2))*w/3,29+i*83);c.rotate(i%2?.61:-.45);
+     c.fillStyle='#182b31';c.beginPath();c.moveTo(-113,37);
+     c.bezierCurveTo(-46,-22,-12,-105,57,-47);c.bezierCurveTo(117,14,12,44,24,-7);
+     c.bezierCurveTo(-2,-27,8,84,-113,37);c.fill();
+     for(let q=0;q<3;q++){
+       c.strokeStyle=q===2?'#833b29':'#e2bc83';c.lineWidth=q===2?8:3;
+       c.beginPath();c.moveTo(-91+11*q,34);c.quadraticCurveTo(-6,-65+q*12,49,-33+q*6);c.stroke()
+     }
+     c.restore()
+   }
+   for(const y of [0,h-38]){
+     c.fillStyle='#191e23';c.fillRect(0,y,w,38);
+     c.fillStyle='#d2ad77';c.fillRect(0,y+11,w,4);
+     for(let i=0;i<w;i+=10)c.fillRect(i,y+23,6,2)
+   }
+   weave(c,w,h,42)
+ });
+ const m=shine(0xffffff,8,0x161410,{map:print,bumpMap:print,bumpScale:.0007});
+ m.userData.sleeve=true;return m
+}
+function pursuitCoat(p,chest,skull,strap,body,mark){
+ const C=NightCast.chapters[p.night-1],heavy=p.kind==='gang',n=p.night;
+ const dye=new T.Color(heavy?0x241f1d:0x14202a).lerp(new T.Color(C.cloth),.16);
+ const suit=group(chest),crown=group(skull),metal=shine(0xc2a067,44,0xccb38a),edge=shine(0x14161b,24,0x565250);
+ const outer=heavy?shine(dye,23,0x5e5652,{map:woven(0xffffff).map}):woven(dye);
+ const stripe=woven(C.trim),inner=woven(heavy?0xb3a790:0x393940);
+ for(const m of [strap,body]){m.color.copy(dye).multiplyScalar(1.72);m.emissive.copy(dye).multiplyScalar(.24)}
+ const width=heavy?1:.89;
+ const rows=[[-.076,.224,.165],[0,.229,.172],[.048,.217,.162],[.135,.222,.166],[.25,.215,.163],[.337,.232,.167],[.417,.231,.155],[.473,.204,.127],[.501,.159,.107],[.53,.092,.085]];
+ shell(suit,outer,rows,64,(v,c,s,i,a)=>{
+   v.x*=width;v.z+=.004*sin(11*a+2*i)+.003*sin(7*a+.51*i);v.y+=.006*cos(6*a+i)
+ });
+ for(const s of [-1,1]){
+   cord(suit,edge,.009,[[s*.17*width,.107,.107],[s*.13*width,.081,.144],[s*.09*width,.058,.159]]);
+   cord(suit,metal,.002,[[s*.17*width,.109,.12],[s*.131*width,.085,.15],[s*.09*width,.062,.165]])
+ }
+ if(heavy){
+   const flap=shine(0x393230,16,0x686361);
+   // Ribbed undershirt between two turned lapels.
+   shell(suit,inner,[[.016,.036,.014,0,.166],[.37,.076,.016,0,.163],[.482,.084,.019,0,.129],[.512,.069,.013,0,.092]],32);
+   for(const s of [-1,1]){
+     const seam=[[s*.027,-.06,.171],[s*.048,.24,.169],[s*.072,.382,.166],[s*.104,.46,.122],[s*.091,.529,.065]];
+     cord(suit,edge,.012,seam);cord(suit,metal,.003,seam.map(([x,y,z])=>[x,y,z+.012]));
+     const fold=orb(suit,flap,s*.112,.429,.134,.034,.119,.021);fold.rotation.set(-.47,.25*s,.27*s);
+     orb(suit,metal,s*.112,.428,.155,.008,.008,.004);
+     for(let i=0;i<2;i++)cord(suit,i?stripe:edge,.006,[[s*.118,.49+i*.009,.082],[s*.163,.487+i*.008,.057],[s*.204,.453+i*.009,.05]]);
+     orb(crown,edge,s*.037,.011,.099,.041,.019,.009).rotation.z=s*.14;
+     cord(crown,metal,.0026,[[s*.004,.019,.108],[s*.044,.032,.103],[s*.075,.025,.094],[s*.094,.014,.003]]);
+     ring3(crown,metal,.012,.0029,s*.089,-.033,.015);
+   }
+   rod(crown,edge,.004,[-.013,.012,.106],[.013,.012,.106]);
+   const band=group(chest,0,.508,.112);
+   for(let i=-12;i<=12;i++){
+     const u=i/12;
+     const link=ring3(band,metal,.009,.0029,u*.081,-.136*(1-u*u),.082-.089*u*u);
+     link.rotation.set(0,i%2?.93:0,1.32*u);link.scale.y=1.34
+   }
+   batch(band);batch(suit);batch(crown);insignia(p,chest,mark);
+   return {animate(t,u,d,wind){band.rotation.z=.172*wind*sin(7*t);band.rotation.x=-.052-.072*abs(cos(t*7))}}
+ }
+ const silver=shine(0xb5b2a2,36,0xcacbd4);
+ const dark=woven(0x17171c);
+ orb(crown,dark,0,.007,-.045,.137,.178,.159);
+ const mask=group(crown,0,0,.082);
+ shell(mask,silver,[[-.124,.011,.01],[-.092,.056,.031],[-.038,.085,.058],[.017,.091,.048],[.072,.079,.039],[.111,.036,.01]],42,(v,c,s)=>{v.z+=.009*max(0,c)**8});
+ orb(mask,edge,0,.012,.048,.085,.017,.014);
+ for(const s of [-1,1]){
+   const fold=[[s*.11,-.148,.009],[s*.116,-.052,.062],[s*.106,.054,.084],[s*.068,.13,.065],[0,.156,.055]];
+   cord(crown,outer,.043,fold);
+   cord(crown,stripe,.004,fold.map(([x,y,z])=>[.81*x,.91*y,z+.039]));
+   cord(mask,edge,.003,[[s*.066,-.023,.045],[s*.048,-.053,.05],[s*.019,-.091,.036]]);
+   cord(suit,dark,.031,[[s*.148,.482,.026],[s*.11,.454,.114],[s*.059,.414,.154],[0,.383,.178]]);
+ }
+ cord(mask,metal,.005,[[0,-.114,.024],[0,-.042,.072],[0,.032,.062],[0,.09,.038]]);
+ const tail=group(chest,0,.405,-.107);
+ shell(tail,outer,[[-.68-.03*(n%3),.288,.089],[-.43,.259,.11],[-.08,.247,.118],[.046,.173,.1]],56,(v,c,s,i,a)=>{
+   v.z+=.018*cos(11*a);v.y+=(i===0?.078:.007)*sin(a*7)
+ });
+ batch(suit);batch(crown);insignia(p,chest,mark);
+ return {animate(t,u,d,wind){tail.rotation.x=.12+wind*.53+.106*sin(t*7);tail.rotation.z=.136*cos(t*7)}}
+}
 function regalia(p,chest,skull,strap,body,mark){
  const C=NightCast.chapters[p.night-1],n=p.night,k=p.kind;
+ if(Night.pursuer(k))return pursuitCoat(p,chest,skull,strap,body,mark);
  const dye=new T.Color(C.cloth).lerp(new T.Color(C.dark),[0,.56,.18,.79,.34][p.slot%5]);
  if(p.slot%5===2)dye.lerp(new T.Color(0xd7ceb6),.45);
  const fabric=woven(dye.getHex()),dark=woven(C.dark),trim=woven(C.trim),gold=metalGold();
@@ -2514,18 +2629,29 @@ function visitor(kind,profile,mark){
  const stature=uncle?1.08:aunt?.968:key==='umbrella'?.894:cat?.93:1;
  coat.scale.set(stature,1,uncle?1.11:key==='umbrella'?.86:1);
  skull.scale.setScalar(1.045);
- const type=kind==='fakeA1'?'peony':kind==='laces'?'canvas':aunt?'slip':key==='umbrella'?'white':uncle?'oxford':'boot';
+ const type=kind==='hunter'?'boot':kind==='fakeA1'?'peony':kind==='laces'?'canvas':aunt?'slip':key==='umbrella'?'white':uncle?'oxford':'boot';
  const legs=[-1,1].map(s=>leg(human,kind,key,type,s,S));
+ let grasp=null;
  const arms=[-1,1].map(s=>{
-   const limb=flex(chest,shoulderMat,uncle||parcel?skin:null);
-   const fist=hand(chest,skin,rider||uncle||elec||runner?'fist':'tray');
-   return (goal)=>{
+   const limb=flex(chest,shoulderMat,kind==='gang'?inkSleeve():uncle||parcel?skin:null);
+   const fist=hand(chest,Night.pursuer(kind)?shine(0x292a2b):skin,rider||uncle||elec||runner?'fist':'tray');
+   const drive=(goal)=>{
+    fist.visible=true;
     const a=V(s*.195*stature,.397,.002),elbow=solve(a,goal,.305,.277,V(s*(runner?.27:.47),-1,runner?-1.2:-.55));
     limb(a,elbow,goal);
     fist.position.copy(goal);fist.rotation.set(-.48,-s*(rider?.32:.5),s*.24);fist.scale.x=s;
     if(!rider&&!elec&&!uncle&&!runner){fist.rotation.set(-1.96,-s*.61,s*.2);fist.position.y+=parcel?.006:.016;fist.position.x-=s*.012}
     if(rider&&s>0)fist.rotation.x=-1.46;
    }
+   if(s===1&&Night.pursuer(kind))grasp=(wrist,jam)=>{
+     // Transfer the reaching hand to the articulated grip on the right leaf.
+     const local=chest.worldToLocal(wrist),origin=V(.195*stature,.397,.002);
+     const gripTarget=local.sub(origin).clampLength(0,.588).add(origin);
+     drive(fist.position.clone().lerp(gripTarget,smooth(jam/.42)));
+     fist.visible=jam<.16;
+     dynamics.grasp=jam
+   };
+   return drive
  });
  const bag=runner?group(chest):luggage(key,kind,chest);
  if(rider){box(chest,shine(0x181718),.174,.228,.274,.073,.13,.015).rotation.x=-.25;orb(chest,shine(0x434243),.19,.26,.291,.009,.009,.004)}
@@ -2574,6 +2700,12 @@ function visitor(kind,profile,mark){
   skull.rotation.z=.018*cos(t*3)+walk.weight*.029;
   skull.rotation.x=.073*move-.295*accel+.019*sin(clock*2.3)+((profile?.gesture||kind)==='nod'?.32*gesture:0);
   skull.rotation.y+=.49*turn;
+  if(Night.pursuer(kind)){
+    skull.rotation.y*=.26;
+    chest.rotation.x+=wind*(kind==='hunter'?.111:-.068);
+    chest.rotation.z+=wind*swing*(kind==='hunter'?.015:.061);
+    skull.rotation.x+=wind*(kind==='hunter'?-.104:.092)
+  }
   if(details)details.animate(t,clock,show,wind);
   const ask=smooth((t-3.87)/1.13)*(1-smooth(inside/.66));
   if(runner){
@@ -2583,7 +2715,13 @@ function visitor(kind,profile,mark){
        const grip=V(-.26,.204+.029*swing,.279);
        arms[i](grip);details.sugar.position.copy(grip);details.sugar.rotation.z=.104+.08*swing;continue
      }
-     arms[i](V(s*(.241-.105*accel*max(0,drive)),-.108+raise+accel*.124+.044*drive,.07+.143*drive+accel*(.169*drive+.116)))
+     if(Night.pursuer(kind)){
+       const reach=wind*smooth((t-4.06)/.82)*(s>0?1:0);
+       const goal=kind==='gang'?V(s*(.278-.07*max(0,drive)),.191+.194*drive,.208+.262*drive):V(s*(.238-.08*max(0,drive)),.168+.197*drive,.18+.299*drive);
+       if(s<0&&motion?.align)goal.lerp(V(-.139,.158,.159),motion.align);
+       arms[i](goal.lerp(V(s*.152,.51,.509),reach))
+     }
+     else arms[i](V(s*(.241-.105*accel*max(0,drive)),-.108+raise+accel*.124+.044*drive,.07+.143*drive+accel*(.169*drive+.116)))
    }
   }else if(rider){
     const grip=V(-.364+.131*ask+.078*smooth(inside/.55),.011+swing*.019+ask*.177,.103+.243*ask+swing*.089);
@@ -2609,7 +2747,7 @@ function visitor(kind,profile,mark){
   shadow.position.set(hip.x,ground(hip.z)+.006,hip.z+.12);
   return {z:hip.z,x:hip.x,step:Math.floor(walk.n),hip,walk,wind,dash,show}
  }
- return {obj:human,pose,bag,legs,skull,chest}
+ return {obj:human,pose,bag,legs,skull,chest,grasp}
 }
 
 
@@ -2794,7 +2932,6 @@ function render(time,t,opening,pulse,passing=-1,inside=false,fx={}){
  }
  portal.rotation.y=opening*1.45+(reduced?0:pulse*.006+.043*swing);
  portal.position.z=-1.012+(reduced?0:.017*swing);
- for(const catchAt of catches)catchAt(jam);
  handle.rotation.z=-.38*sin(PI*min(1,opening*3.25));chain.rotation.x=-opening*.16+sin(opening*9)*.198+pulse*.062;
  if(!reduced){
    handle.rotation.z-=.25*rattle+.23*jam;
@@ -2836,6 +2973,7 @@ function render(time,t,opening,pulse,passing=-1,inside=false,fx={}){
    lanternLight.intensity=.73+(reduced?0:.07*sin(time*9))
  }
  placeScene(env.n,time,opening,outside,fx);
+ for(const catchAt of catches)catchAt(jam);
  if(outside)weatherStep(time);
  if(opening>.05&&(time<lastRef||time-lastRef>(quality>.9?.057:.101))){
   lastRef=time;floor.visible=foyer.visible=false;
@@ -2931,7 +3069,7 @@ function frame(g,clock,entity,pulse){
  lean.x+=damping*(lean.tx*open-lean.x);lean.y+=damping*(lean.ty*open-lean.y);
  if(!activeScene)elm.style.backgroundImage='none';
  activeScene=true;const kind=g.hidden?'landing':g.visit.kind;select(kind,g.hidden?{night:g.visit.night}:g.visit);
- if(open>0&&!g.entered)info=active.pose(t,clock,passing,{...direction,side:g.visit.side});
+ if(open>0&&!g.entered)info=active.pose(t,clock,passing,{...direction,side:g.visit.side,align:fx.align});
  if(g.hidden)fx.wind=0;
  runoff(open>0&&!stuck?kind:'',real,active.bag);
  brace=smooth((impactAge-.146)/.369)*(1-smooth((impactAge-.962)/.286));
@@ -2939,10 +3077,12 @@ function frame(g,clock,entity,pulse){
  film.style.opacity=String(1-.84*breach);
  if(caught&&active.chest){
    const sliding=[2,4,6].includes(g.visit.night);
-   active.obj.position.z=lerp(active.obj.position.z,g.visit.chase?.144:.26,fx.align)+breach*(g.visit.chase?.58:1.02);
+   const pull=active.grasp?(sliding?.57:.722):g.visit.chase?.144:.26;
+   active.obj.position.z=lerp(active.obj.position.z,pull,fx.align)+breach*(g.visit.chase?.58:1.02);
    const h=active.chest;
-   active.obj.position.x=lerp(-brace*.089-.096*breach,sliding?.075:-.267,fx.align);
+   active.obj.position.x=lerp(-brace*.089-.096*breach,sliding?.075:active.grasp?-.207:-.267,fx.align);
    h.rotation.z+=.129*brace;
+   if(active.grasp)h.rotation.y-=.22*fx.align;
    h.rotation.x+=brace*(Night.runs(kind)?.038:.093)-fx.align*(g.visit.chase?.126:0);
    active.skull.rotation.x-=.075*brace;
    active.skull.rotation.y-=.111*brace;
@@ -3052,7 +3192,7 @@ const sampleOf={mirrorMan:'landing',mirrorShoes:'landing',tracks:'landing',secon
 for(const [kind,[title]] of Object.entries(NightCast.forms)){
   const rig=NightCast.profiles.find(p=>p.kind===kind).rig;
   captions[kind]=title;sampleOf[kind]=rig;
-  lines[kind]=kind==='stair'?'脚步从楼下冲上来了！':lines[rig]
+  lines[kind]=Night.pursuer(kind)?title+'直冲门内！':kind==='stair'?'脚步从楼下冲上来了！':lines[rig]
 }
 const speechOf=(v,k)=>v.profile&&!Night.normal[k]&&!Night.runs(k)?v.profile.line:lines[k];
 const reasonFor=v=>NightCast.reason(v)||Night.clues[v.kind];
@@ -3193,7 +3333,7 @@ function updateHud(){
   const chapter=NightCast.chapters[(g.visit.night||1)-1];
   visible('watchword',watch||knock||g.phase==='opening');
   set('chapter',chapter.title);
-  set('rule',drill&&slot===1&&g.hidden?'等两秒，看门口两侧':quiet||g.hidden?'查看门垫与倒影':drill?['压肩冲刺时关门','侧面来客会收步，等他停下','听到急跑就关门'][slot]:Night.empty(g.visit.kind)&&watch?'查看门垫与倒影':NightCast.prompt(g.visit));
+  set('rule',drill&&slot===1&&g.hidden?'等两秒，看门口两侧':quiet||g.hidden?'查看门垫与倒影':drill?['压肩冲刺时关门','侧面来客会收步，等他停下','追兵直冲，立即关门'][slot]:Night.empty(g.visit.kind)&&watch?'查看门垫与倒影':NightCast.prompt(g.visit));
   const canInvite=Night.canInvite(g);
   visible('invite',canInvite);
   visible('timer',watch);visible('pause',['knock','opening','quiet','watch'].includes(g.phase));$('action').disabled=!(watch||knock||g.phase==='opening');
@@ -3211,7 +3351,7 @@ function updateHud(){
     $('timer').classList.toggle('end',remaining<1);
     set('sec',(Math.ceil(remaining*10)/10).toFixed(1)+' s')
   }else if(g.phase==='entering'||g.phase==='approach')set('message','请进。');
-  else if(knock)set('message',drill?['看准它加速的瞬间。','先等两秒，收步后点「请进」。','这一次从楼梯就开始跑。'][slot]:slot===0&&!batch?(level===8?'无尽守夜，误关扣 1 分，漏判结束。':arrivals[level]):g.age%(g.visit.rapPeriod||2.65)<.72?(g.visit.mark?.rule===6&&g.visit.mark.value===2?'咚、咚。':'咚、咚、咚。'):'又有人敲门。');
+  else if(knock)set('message',drill?['看准它加速的瞬间。','先等两秒，收步后点「请进」。','追兵从第一阶就开始冲刺。'][slot]:slot===0&&!batch?(level===8?'无尽守夜，误关扣 1 分，漏判结束。':arrivals[level]):g.age%(g.visit.rapPeriod||2.65)<.72?(g.visit.mark?.rule===6&&g.visit.mark.value===2?'咚、咚。':'咚、咚、咚。'):'又有人敲门。');
   else set('message','')
 }
 function panel(cap,title,body,label,cb,result=false){
@@ -3248,7 +3388,7 @@ function guide(){
 function startDrill(){
   if(!loaded)return;
   drill=true;level=1;slot=admitted=mistakes=blocked=lost=batch=0;
-  route=['1X07','1R08','1X11'].map((id,i)=>{
+  route=['1X07','1R08',Math.random()<.5?'1X19':'1X20'].map((id,i)=>{
     const p=NightCast.byId[id];
     const v=Night.pace(p.kind,1,Math.random,p,4);
     return i===1?Night.sidestep(v,-1,2.14):Night.score(v,'charge')
@@ -3277,14 +3417,14 @@ function choose(){
   }
 }
 // Standalone view of the actual stage. Never run game events or write progress.
-const previewCast=['2R07','4X07','6R08','1X07','1R01','1X01','3X06','5X07','7X05'];
+const previewCast=['2R07','4X07','6R08','1X07','1R01','1X01','3X06','5X07','7X05','1X19','1X20'];
 let shot=0,shotAge=0;
 function showStop(i){
   shot=(i+previewCast.length)%previewCast.length;
   const p=NightCast.byId[previewCast[shot]];
   mode='tour';shotAge=0;g=Night.begin(Night.pace(p.kind,p.night,()=>.5,p,3));
   visible('sheet',false);visible('tour',true);set('tourName','场景预览　'+(shot+1)+' / '+previewCast.length);
-  set('stopName',labelFor(p.night)+' · '+Night.names[p.night-1]);
+  set('stopName',labelFor(p.night)+' · '+(Night.pursuer(p.kind)?captions[p.kind]:Night.names[p.night-1]));
   tourFrame(0)
 }
 function tourFrame(dt){
@@ -3405,7 +3545,7 @@ function advance(dt){
     if(!Night.empty(kind))for(let i=v.side?8:1;i<=11;i++){
       if(age<(v.times?.[i]??i*.45)-.023||events.has('step'+i))continue;
       events.add('step'+i);
-      Foley.step(i,(v.chase&&i>v.pivot)||(v.style==='dash'&&i>v.pivot&&i<9),v.style==='brisk')
+      Foley.step(i,(v.chase&&i>v.pivot)||(v.style==='dash'&&i>v.pivot&&i<9),v.style==='brisk',kind)
     }
 
     if(kind==='tracks')for(let i=0;i<5;i++)once('wetStep'+i,age>=.24+.51*i,'soft');
@@ -3481,7 +3621,7 @@ function advance(dt){
       if(drill){endDrill('再试一次',reason);break}
       if(level===8){endlessEnd(reason);break}
       mode='fail';Foley.room(.021);
-      panel(labelFor(level)+'　·　接待 '+lost+' → 0 人','守夜失败','异常闯进了家里。\n'+reason,'重守'+labelFor(level),()=>start(level),true);break
+      panel(labelFor(level)+'　·　接待 '+lost+' → 0 人','守夜失败',(Night.pursuer(g.visit.kind)?captions[g.visit.kind]+'闯了进来。\n':'异常闯进了家里。\n')+reason,'重守'+labelFor(level),()=>start(level),true);break
   }
 }
 function endlessEnd(reason){
