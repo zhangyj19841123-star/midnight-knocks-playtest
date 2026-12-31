@@ -40,8 +40,8 @@ h1 img{width:100%;display:block;filter:drop-shadow(0 1px 6px #000)}
 #pause{display:flex;align-items:center;justify-content:center;width:calc(10 * var(--u));min-width:44px;margin-right:calc(-2.6 * var(--u));margin-left:calc(2 * var(--u))}
 #controls{bottom:calc(3% + var(--b)*.67);gap:calc(4.6 * var(--u))}
 #actionText{text-align:left;flex:1;min-width:0;line-height:1.56;white-space:pre-line;font-size:clamp(12px,calc(3.73 * var(--u)),24px);letter-spacing:.034em;color:#eee5d6}
-#action{background:linear-gradient(115deg,#32281eda,#17100cda);box-shadow:inset 0 0 0 2px #201609bb,inset 0 0 0 3px #b5956640,0 1px 10px #0d0807a3;display:flex;justify-content:center;align-items:center;gap:.4em;border-radius:4px;width:calc(30 * var(--u));min-width:85px;border:1px solid #e5c192bc;min-height:max(48px,calc(14 * var(--u)));font-size:clamp(17px,calc(4.8 * var(--u)),32px);font-weight:600;letter-spacing:.14em;touch-action:none}
-#action svg{width:1.22em;height:1.4em}
+#action,#invite{background:linear-gradient(115deg,#32281eda,#17100cda);box-shadow:inset 0 0 0 2px #201609bb,inset 0 0 0 3px #b5956640,0 1px 10px #0d0807a3;display:flex;justify-content:center;align-items:center;gap:.4em;border-radius:4px;width:calc(30 * var(--u));min-width:85px;border:1px solid #e5c192bc;min-height:max(48px,calc(14 * var(--u)));font-size:clamp(17px,calc(4.8 * var(--u)),32px);font-weight:600;letter-spacing:.14em;touch-action:none}
+#action svg,#invite svg{width:1.22em;height:1.4em}
 #action:disabled{visibility:hidden}
 #action:active{background:#643a1e}
 #timer{display:flex;align-items:center;gap:calc(2.7 * var(--u));margin-top:.23em;color:#edc591}
@@ -56,7 +56,7 @@ p{white-space:pre-line;font-size:clamp(13px,calc(3.86 * var(--u)),27px);color:#e
 #sheet.result{background:linear-gradient(#02020260,#06050400 39%,#060504e8 72%,#050504);align-items:flex-end;padding-bottom:calc(4% + var(--b)*.75)}
 .result h2{font-size:calc(6.5 * var(--u));margin:.54em 0}
 .result p{line-height:1.6;margin-bottom:1.15em}
-@media(max-height:470px){#card p{line-height:1.5;margin-bottom:.85em}h2{margin:.5em 0}#controls{bottom:1.8%}#action{min-height:42px}#menu{bottom:2%}#actionText{line-height:1.4}}
+@media(max-height:470px){#card p{line-height:1.5;margin-bottom:.85em}h2{margin:.5em 0}#controls{bottom:1.8%}#action,#invite{min-height:42px}#menu{bottom:2%}#actionText{line-height:1.4}}
 
 .notice{font-size:clamp(10px,calc(2.74 * var(--u)),16px);color:#b5aba0;letter-spacing:.12em;text-shadow:0 1px 4px black}
 #info{left:max(var(--edge),env(safe-area-inset-left,0px));right:auto;top:max(var(--t),1.4%);gap:calc(3 * var(--u))}
@@ -88,7 +88,15 @@ body:before{content:"";position:absolute;inset:0;background:#100a078c;backdrop-f
 #stage.left #fill{transform-origin:right}
 #action{transition:background-color .12s ease}
 #action:before{content:"";position:absolute;inset:-6px -10px}
-#action{position:relative}
+#action,#invite{position:relative}
+#invite{color:#e2ede5;background:linear-gradient(120deg,#253732de,#101c1bd9);border-color:#b1cfc3b0;box-shadow:inset 0 0 0 2px #0f1919bb,inset 0 0 0 3px #b0c6bb40,0 1px 10px #0d0807a3}
+#invite:active{background:#395148;color:#fff}
+#controls.choice #actionText{display:contents;white-space:normal}
+#controls.choice #message{white-space:pre-line;order:1;flex:1;min-width:0;text-align:center;line-height:1.4;letter-spacing:.02em;font-size:clamp(12px,calc(3.52 * var(--u)),24px);text-wrap:balance;text-shadow:0 1px 4px #000,0 0 8px #000}
+#controls.choice #timer{position:absolute;bottom:calc(100% + 1.4 * var(--u));left:0;right:0}
+#controls.choice button{width:calc(27 * var(--u));min-width:78px}
+#controls.choice #action{order:2}
+#controls.choice #action:before{inset:-5px}
 #sheet.book{background:linear-gradient(#110e0ad9,#0e0b08f5)}
 #sheet.book h2{font-size:calc(6.8 * var(--u));margin:.42em 0 .66em}
 #sheet.book #description{display:none}
@@ -104,6 +112,7 @@ body:before{content:"";position:absolute;inset:0;background:#100a078c;backdrop-f
 #preferences button{min-width:44px;letter-spacing:.04em}
 #preferences i{height:12px;width:1px;background:#bb956652}
 #sheet.help p{margin-bottom:.45em}
+@media(min-width:640px) and (min-height:760px) and (max-height:1100px){#sheet.help #description{line-height:1.65}}
 #sheet.book .sub{margin-top:0}
 #card{overscroll-behavior:contain}
 #info{font-family:Georgia,"Songti SC",serif}
@@ -397,6 +406,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <div id="message"></div>
         <div id="timer" hidden><div id="line"><div id="fill"></div></div><output id="sec"></output></div>
       </div>
+      <button id="invite" aria-label="请进" hidden><svg viewBox="0 0 26 29" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8V4h13v22H9v-5M2 14.5h14M11 9.5l5 5-5 5"/></svg><span>请进</span></button>
       <button id="action" aria-label="开门"><svg width="25" height="28" viewBox="0 0 26 29" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 26V4h15v22M2 26h22M20 4L10 1v27l10-2"/><path d="M13 14v2" stroke-width="2.1"/></svg><span id="label">开门</span></button>
     </div>
   </div>
@@ -518,31 +528,43 @@ const Night=(()=>{
   }
   function begin(visit){return {visit,phase:'knock',age:0,remaining:visit.limit,verdict:null}}
   function change(g,phase){g.phase=phase;g.age=0}
+  const canInvite=g=>g.phase==='watch'&&!empty(g.visit.kind);
+  function admit(g){
+    if(danger(g.visit)){g.verdict=g.invited?'invited':'miss';change(g,'caught')}
+    else if(g.visit.kind==='landing'){g.verdict='neutral';change(g,'closing')}
+    else{g.verdict='safe';change(g,'entering')}
+  }
+  function invite(g){
+    if(!canInvite(g))return false;
+    // Lock the choice but keep the visitor's current stride and world position.
+    g.invited=true;
+    if(g.age>=g.visit.times[11])admit(g);
+    else g.phase='approach';
+    return true
+  }
   function act(g){
     if(g.phase==='knock'){change(g,'opening');return true}
     if(g.phase!=='watch'&&g.phase!=='opening')return false;
     // The reveal delay controls dialogue only. The guest's identity is fixed.
     g.closeFrom=g.phase==='opening'?Math.min(1,g.age/.66):1;
-    g.verdict=danger(g.visit)?(g.remaining+1e-7>=lock?'safe':'late'):'wrong';
+    g.verdict=danger(g.visit)?(g.remaining+1e-7>=lock?'safe':'late'):g.visit.kind==='landing'?'neutral':'wrong';
     change(g,g.verdict==='late'?'caught':'closing');return true;
   }
   function tick(g,dt){
     g.age+=dt;
     if(g.phase==='opening'&&g.age>=.66)change(g,'watch');
-    else if(g.phase==='watch'){
-      g.remaining=Math.max(0,g.visit.limit-g.age);
-      if(g.remaining<1e-6){
-        if(danger(g.visit)){g.verdict='miss';change(g,'caught')}
-        else{g.verdict='safe';change(g,empty(g.visit.kind)?'closing':'entering')}
-      }
+    else if(g.phase==='watch'||g.phase==='approach'){
+      const finish=g.invited?g.visit.times[11]:g.visit.limit;
+      g.remaining=Math.max(0,g.visit.limit-Math.min(finish,g.age));
+      if(g.age+1e-6>=finish)admit(g)
     }else if(g.phase==='entering'&&g.age>=entryTime){
       g.entered=true;change(g,'closing')
     }else if(g.phase==='caught'&&g.age>=1.39)change(g,'fail');
-    else if(g.phase==='closing'&&g.age>=(danger(g.visit)||g.verdict==='wrong'?.37:.75))change(g,'rest');
+    else if(g.phase==='closing'&&g.age>=(g.closeFrom!==undefined?.37:.75))change(g,'rest');
 
     else if(g.phase==='rest'&&g.age>=1.08)change(g,'next')
   }
-  return {target,entryTime,runs,pace,stage,lock,empty,photos,images,itinerary,begin,danger,act,tick,clues,face,names,normal};
+  return {target,entryTime,runs,pace,stage,lock,empty,photos,images,itinerary,begin,danger,act,canInvite,invite,tick,clues,face,names,normal};
 })();
 if(typeof module!=='undefined')module.exports=Night;
 
@@ -1609,13 +1631,13 @@ function still(name){
 }
 
 function frame(g,clock,entity,pulse){
- const q=g.phase,close=g.verdict==='wrong'||Night.danger(g.visit);
+ const q=g.phase,close=g.closeFrom!==undefined;
  const real=g.visit.limit-g.remaining;
  const caught=q==='caught',stuck=caught||q==='fail';
  const t=Night.stage(g.visit,real+(caught?min(.32,g.age):0));
  const impactAge=stuck?(caught?g.age:2):0;
  const passing=q==='entering'?g.age:-1;
- const open=stuck?incidentOpening(impactAge):q==='watch'||passing>=0?1:q==='opening'?smooth(g.age/.66):q==='closing'?smooth(g.closeFrom??1)*(1-smooth(g.age/(close?.37:.75))):0;
+ const open=stuck?incidentOpening(impactAge):q==='watch'||q==='approach'||passing>=0?1:q==='opening'?smooth(g.age/.66):q==='closing'?smooth(g.closeFrom??1)*(1-smooth(g.age/(close?.37:.75))):0;
  const damping=1-Math.exp(-min(.12,max(.008,clock-previousTime))*14);
  lean.x+=damping*(lean.tx*open-lean.x);lean.y+=damping*(lean.ty*open-lean.y);
  if(!activeScene)elm.style.backgroundImage='none';
@@ -1803,7 +1825,7 @@ function browse(change=0){
   set('heading','访客手记');
   set('entry',captions[kind]);
   set('stamp',pad(position+1)+' / '+pad(count));
-  set('note',lines[key]+'\n'+(comparing?'正常来访，等时间条走完。':Night.clues[kind]));
+  set('note',lines[key]+'\n'+(comparing?(key==='landing'?'楼道确实没人，直接关门或等待都不影响人数。':'正常来访，可以点「请进」或等对方进门。'):Night.clues[kind]));
   set('compare',comparing?'返回异常现场':'对照正常来访');
   $('paper').src=Art.imageURL(key);$('paper').alt=captions[kind];
   $('paper').style.objectPosition='50% '+(lowDetails.includes(kind)?'88%':kind==='leak'?'65%':'25%');
@@ -1825,19 +1847,22 @@ function updateHud(){
   visible('hud',run);if(!run)return;
   const watch=g.phase==='watch',knock=g.phase==='knock';
   set('hour',timeAt(slot));set('round',level===8?'无尽　'+streak+' 分':labelFor(level)+'　接待 '+admitted+'/'+Night.target);
+  const canInvite=Night.canInvite(g);
+  visible('invite',canInvite);$('controls').classList.toggle('choice',canInvite);
   visible('timer',watch);visible('pause',['knock','opening','watch'].includes(g.phase));$('action').disabled=!(watch||knock||g.phase==='opening');
   if(!watch)$('controls').classList.remove('running');
   const label=knock?'开门':'关门';set('label',label);
   if($('action').getAttribute('aria-label')!==label)$('action').setAttribute('aria-label',label);
   if(watch){
     const running=Night.runs(g.visit.kind)&&g.age>=g.visit.delay;
-    set('message',running?lines[g.visit.kind]:g.age<g.visit.wait?'“您好……”':lines[Night.face(g)]);
+    const speech=running?lines[g.visit.kind]:g.age<g.visit.wait?'“您好……”':lines[Night.face(g)];
+    set('message',canInvite?speech.replace('，','，\n'):speech);
     $('controls').classList.toggle('running',running);
     $('line').style.setProperty('--lock',100*Night.lock/g.visit.limit+'%');
     $('fill').style.transform='scaleX('+(g.remaining/g.visit.limit)+')';
     $('timer').classList.toggle('end',g.remaining<1);
     set('sec',(Math.ceil(g.remaining*10)/10).toFixed(1)+' s')
-  }else if(g.phase==='entering')set('message','请进。');
+  }else if(g.phase==='entering'||g.phase==='approach')set('message','请进。');
   else if(knock)set('message',slot===0&&!batch?(level===8?'无尽守夜，误关扣 1 分，漏判结束。':hints[Math.min(3,level-1)]):level===1&&!batch&&slot===1?'也看看积水。多出人影、鞋影或脚印就关门。':g.age%3.35<.85?'咚、咚、咚。':'又有人敲门。');
   else set('message','')
 }
@@ -1863,7 +1888,7 @@ function pause(){
 function guide(){
   if(!loaded)return;
   visible('front',false);
-  panel('访 客 记 录','接待九人','每夜接待 9 位正常访客就赢。\n放进 1 个异常，本夜失败，从头再来。\n正常人或空楼道，等时间条走完。\n空楼道不加人，误关门扣 1 人，最低为 0。\n\n门口留鞋、倒影多出人或鞋、无人却有新脚印，\n或来人穿红绣花鞋、鞋带拖地、漏汤、冲刺，\n都要在红格前关门。落锁需 0.32 秒。\n第三夜起，还要核对台词和实物、动作。\n\n拖动画面侧身或低头。进度仅存本机。',primary(),continueStory)
+  panel('访 客 记 录','接待九人','每夜接待 9 位正常访客就赢。\n放进 1 个异常，本夜失败，从头再来。\n正常访客可点「请进」，也可等他进门。\n误关正常人扣 1 人，最低为 0。\n确实没人，关门或等待都不计人数。\n\n门口留鞋、倒影多出人或鞋、无人却有新脚印，\n或来人穿红绣花鞋、鞋带拖地、漏汤、冲刺，\n都要在红格前关门。落锁需 0.32 秒。\n第三夜起，还要核对台词和实物、动作。\n\n拖动画面侧身或低头。进度仅存本机。',primary(),continueStory)
 
   $('sheet').className='help';visible('preferences',true)
 }
@@ -1904,6 +1929,16 @@ function breached(){
   if(level===8)return;
   lost=admitted;admitted=0;pending=null;remember(resumeKey,null)
 }
+function invite(){
+  if(mode!=='play'||paused||!Night.invite(g))return;
+  Foley.init();haptic(12);
+  if(g.phase==='caught'){breached();Foley.play('door')}
+  else if(level!==8&&Night.danger(g.visit)){
+    // An invitation cannot be undone by reloading during the last few steps.
+    pending=null;remember(resumeKey,null)
+  }
+  updateHud()
+}
 function act(){
   if(mode!=='play'||paused||!Night.act(g))return;
   Foley.init();
@@ -1912,12 +1947,18 @@ function act(){
   else if(g.phase==='caught'){breached();Foley.play('door');haptic(22)}else{Foley.play('slam');haptic(26)}
   updateHud()
 }
-$('action').addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0){e.preventDefault();act()}});
-$('action').onclick=e=>{if(!e.detail||!('PointerEvent' in window))act()};
+for(const [button,choose] of [[$('action'),act],[$('invite'),invite]]){
+  button.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0){e.preventDefault();choose()}});
+  button.onclick=e=>{if(!e.detail||!('PointerEvent' in window))choose()}
+}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
   if(e.code==='Escape')pause();
-  if(e.code==='Space'&&mode==='play'&&!paused){e.preventDefault();if(!e.repeat)act()}
+  if(mode!=='play'||paused||!['Space','Enter','NumpadEnter'].includes(e.code))return;
+  if(e.target===$('pause'))return;
+  if(e.code!=='Space'&&e.target===$('action'))return;
+  e.preventDefault();if(e.repeat)return;
+  if(e.code!=='Space'||e.target===$('invite'))invite();else act()
 });
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){pause();Foley.quiet(true)}else if(!paused&&mode==='play')Foley.quiet(false);
@@ -1938,7 +1979,7 @@ function advance(dt){
   if(g.phase==='knock'){
     const group=Math.floor(age/3.35);
     [.04,.276,.66].forEach((t,i)=>once('rap'+group+i,age%3.35>t,'knock'))
-  }else if(g.phase==='watch'){
+  }else if(g.phase==='watch'||g.phase==='approach'){
     const shown=age-g.visit.delay;
     if(!Night.empty(kind))for(let i=1;i<=11;i++)once('step'+i,age>=(g.visit.times?.[i]??i*.45)-.023,i<6?'stairs':Night.runs(kind)?'run':i<10?'step':'soft');
 
@@ -1971,7 +2012,7 @@ function advance(dt){
       break;
     case 'next':
       if(level===8){
-        streak=Math.max(0,streak+(g.verdict==='wrong'?-1:1));
+        if(g.verdict!=='neutral')streak=Math.max(0,streak+(g.verdict==='wrong'?-1:1));
         if(streak>progress.best){progress.best=streak;save()}
       }else if(admitted===Night.target){
         mode='won';Foley.room(.027);
