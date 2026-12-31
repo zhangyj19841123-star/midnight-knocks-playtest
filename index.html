@@ -1135,7 +1135,7 @@ const Foley=(()=>{
 </script>
 <script>
 'use strict';
-// The menu and the three-dimensional leaf share the same engraved signs.
+// The menu and the three-dimensional leaf share the same engraved key fob.
 // Fixed local grain keeps the game's deck and portrait seeds untouched.
 const Brass=(()=>{
  const sign=(w,h,paint)=>{
@@ -1149,7 +1149,7 @@ const Brass=(()=>{
    const gold=grad(0,0,w,h,['#9a6434','#ffe2a6','#b38142','#f5ce8a','#ffedbe','#c69a61','#8c5d37']);
    const rim=grad(0,0,0,h,['#fff3bf','#895324','#f4c586','#c38648','#492818']);
    p.textAlign='center';p.textBaseline='middle';
-   paint(p,gold,rim,grad,r);
+   paint(p,gold,rim);
    let picture=p.getImageData(0,0,w,h),q=picture.data;
    for(let i=0;i<q.length;i+=4){
      const grain=(r()-.5)*20;
@@ -1165,35 +1165,12 @@ const Brass=(()=>{
    }
    c.fillRect(-.22,.08,.44,.06);c.restore()
  }
- const plaque=sign(768,240,(c,gold,rim,grad,r)=>{
-   function bevel(inset,chamfer){
-     const w=768-inset,h=240-inset,a=inset,k=a+chamfer;
-     c.beginPath();c.moveTo(k,a);c.lineTo(w-chamfer,a);
-     c.lineTo(w,k);c.lineTo(w,h-chamfer);c.lineTo(w-chamfer,h);
-     c.lineTo(k,h);c.lineTo(a,h-chamfer);c.lineTo(a,k);c.closePath()
-   }
-   c.fillStyle='#1a0d09';c.fillRect(0,0,768,240);bevel(2,22);c.fillStyle=rim;c.fill();
-   bevel(10,19);c.fillStyle=grad(0,0,740,190,['#1c1712','#363229','#0e1719','#1e2423','#111719','#19100f']);c.fill();
-   for(let k=0;k<1700;k++){c.fillStyle=r()>.5?'#f9d6960b':'#0203070a';c.fillRect(r()*768,r()*240,r()*139,.5+r())}
-   c.strokeStyle=c.fillStyle=gold;
-   for(let i of [17,23]){bevel(i,16);c.lineWidth=i===17?3:1.5;c.stroke()}
-   for(let x of [50,718]){
-     c.fillStyle=grad(x-8,113,x+8,129,['#ead4a2','#9e794a','#392717']);c.beginPath();c.arc(x,120,10,0,Math.PI*2);c.fill();
-     c.fillStyle='#3d2315';c.fillRect(x-7,119,14,2)
-   }
-   c.strokeStyle=c.fillStyle=gold;crest(c,384,66,36);
-   for(let x of [103,426])c.fillRect(x,54,239,2);
-   c.font='700 99px "Songti SC","STSong","Noto Serif CJK SC",serif';c.shadowColor='#000';c.shadowBlur=3;c.shadowOffsetY=5;
-   [...'栖雨公馆'].forEach((l,i)=>c.fillText(l,174+140*i,128));
-   c.font='600 30px "Songti SC",serif';[...'夜间侧门'].forEach((l,i)=>c.fillText(l,303+54*i,196));
-   c.fillRect(101,193,145,2);c.fillRect(522,193,145,2)
- });
  const fob=sign(160,236,(c,gold,rim)=>{
    c.fillStyle=rim;c.fillRect(0,0,160,236);
    c.fillStyle='#341610';c.fillRect(9,8,142,220);c.strokeStyle=c.fillStyle=gold;c.lineWidth=3;c.strokeRect(17,16,126,204);crest(c,80,78,47);
    c.font='bold 94px Georgia,serif';c.fillText('17',80,144);c.fillRect(50,195,60,3)
  });
- return {plaque,fob,crest}
+ return {fob,crest}
 })();
 
 </script><script>
@@ -2833,7 +2810,7 @@ function buildManor(){
  const leaf=group(portal),frame=group(entryHall),lobby=group(hall);
  const wood=shine(0x98553e,26,0x483125,{map:tex.paint}),ebony=shine(0x301910,27,0x70503a);
  const trim=shine(0xb78549,38,0xac865e),dark=shine(0x684323,34,0xcf9c58);
- const gold=shine(0xdcb378,52,0xf6d8ac),enamel=mat(0x152a2b);
+ const gold=shine(0xdcb378,52,0xf6d8ac);
  function glazed(canvas){
    const map=new T.CanvasTexture(canvas);
    map.anisotropy=min(4,renderer.capabilities.getMaxAnisotropy());
@@ -2856,21 +2833,19 @@ function buildManor(){
  box(leaf,dark,-.54,.096,.037,1.017,.121,.007);
  box(leaf,trim,-.54,.153,.041,1.016,.008,.008);
  for(let x of [-1.02,-.78,-.54,-.30,-.06])orb(leaf,trim,x,.098,.041,.01,.01,.005);
- for(let r of [.042,.066])mesh(leaf,new T.TorusGeometry(r,.005,6,32),dark,-.54,1.579,.041);
- box(leaf,ebony,-.54,1.377,.045,.629,.17,.024);
- box(leaf,trim,-.54,1.38,.054,.626,.162,.016);
- pane(leaf,glazed(Brass.plaque),-.54,1.38,.063,.622,.159);
- rod(leaf,trim,.009,[-.54,1.294,.045],[-.54,1.294,.095]);
- orb(leaf,gold,-.54,1.294,.095,.015,.013,.009);
+ mesh(leaf,new T.TorusGeometry(.031,.0045,6,32),dark,-.54,1.579,.043);
+ // The key turns in the lock below the handle. Only the ring and fob swing.
+ const lockX=-.996,lockY=.925;
+ rod(leaf,dark,.025,[lockX,lockY,.052],[lockX,lockY,.061]);
+ rod(leaf,gold,.015,[lockX,lockY,.061],[lockX,lockY,.064]);
+ rod(leaf,trim,.006,[lockX,lockY,.063],[lockX,lockY,.097]);
+ mesh(leaf,new T.TorusGeometry(.0135,.0038,6,20),gold,lockX,lockY,.108).rotation.y=PI/2;
  batch(leaf);batch(frame);
- const swingTag=group(leaf,-.54,1.294,.081);
+ const swingTag=group(leaf,lockX,lockY,.116);
+ swingTag.scale.setScalar(.83);
  mesh(swingTag,new T.TorusGeometry(.025,.0038,6,24),gold,0,-.018,0);
  box(swingTag,trim,0,-.092,0,.089,.107,.01);
  pane(swingTag,glazed(Brass.fob),0,-.092,.0056,.089,.107);
- const pin=group(swingTag,.016,-.038,-.01);pin.rotation.z=.40;
- mesh(pin,new T.TorusGeometry(.016,.0048,6,18),trim);
- box(pin,gold,0,-.068,0,.012,.11,.008);
- for(let j=0;j<3;j++)box(pin,trim,.008,-.121+j*.011,0,j===1?.015:.026,.008,.01);
  batch(swingTag);
  // A side vestibule with woven wall covering, fluted pilasters and ribbed glass.
  const silk=generated(256,512,(c,w,h)=>{
@@ -3886,11 +3861,12 @@ const Storm=(()=>{
    ctx.clearRect(0,0,492,688);
    // Nominal coordinates match the photograph from the door skin.
    ctx.save();ctx.shadowColor='#030101';ctx.shadowBlur=6*base;ctx.shadowOffsetY=4*base;
-   ctx.drawImage(Brass.plaque,174,265,138,43);
-   ctx.translate(243,309);ctx.rotate(quiet.matches?0:.046*shake+.019*Math.cos(4.1*t));
-   ctx.strokeStyle='#b28552';ctx.lineWidth=1.25;
-   ctx.beginPath();ctx.ellipse(0,5,3.5,6.5,0,0,Math.PI*2);ctx.stroke();
-   ctx.drawImage(Brass.fob,-9,10,18,27);ctx.restore();
+   ctx.translate(134,379);
+   ctx.fillStyle='#382517';ctx.strokeStyle='#ac814b';ctx.lineWidth=.85;
+   ctx.beginPath();ctx.arc(0,0,4.15,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.rotate(quiet.matches?0:.12*shake+.013*Math.cos(4.1*t));
+   ctx.beginPath();ctx.ellipse(0,3,3.1,4.55,0,0,Math.PI*2);ctx.stroke();
+   ctx.drawImage(Brass.fob,-7.8,6.5,15.6,19.7);ctx.restore();
    ctx.fillStyle='rgba(5,7,11,'+fade+')';ctx.fillRect(0,0,492,688);
    ctx.globalCompositeOperation='screen';
    light(124,170,131,'243,133,48',.14-fade*.36);
