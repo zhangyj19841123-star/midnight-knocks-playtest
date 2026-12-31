@@ -112,7 +112,6 @@ body:before{content:"";position:absolute;inset:0;background:#100a078c;backdrop-f
 #actionText{text-shadow:1px 1px 4px #000}
 
 #line::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--lock);background:#d34d37;border-right:1px solid #ffd6a1}
-.running #message{color:#ffe0ad;font-weight:600;text-shadow:0 0 6px #cc461a}
 .running #action{background:linear-gradient(125deg,#70331cce,#45170cee);border-color:#e8aa80}
 .notice strong{line-height:1.7}
 
@@ -280,7 +279,6 @@ body.has-report:before{display:none}
 
 #actionText{font-size:clamp(14px,calc(4.08 * var(--u)),25px);line-height:1.39;letter-spacing:.025em}
 
-#message{color:#fff6e7;font-weight:500}
 #stationStatus{font-size:1.29em;font-weight:bold;margin-bottom:.22em}
 #timer{display:flex;align-items:center;gap:.65em;margin-top:.55em;color:#ffda95}
 #reading{display:flex;align-items:baseline;gap:.22em;line-height:1;font-weight:600}
@@ -322,8 +320,6 @@ body.has-report:before{display:none}
  #hud{background:linear-gradient(#040507e3,transparent 21%,transparent 76%,#040404e8)}
 }
 
-#reference{color:#f7d2a3;font:600 1.15em/1.36 Georgia,"Songti SC",serif;letter-spacing:.08em}
-#message:empty{display:none}
 #timer{margin-top:.28em}
 #stage #hud #actionText{bottom:calc(var(--base) + var(--lift) * var(--rise) + max(5px,.14 * var(--kh)))}
 #stage #hud #timer{padding-block:2px}
@@ -607,8 +603,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     <div id="controls">
       <div id="actionText">
-        <div id="reference" hidden></div>
-        <div id="stationStatus" role="status" hidden></div><div id="message"></div>
+        <div id="stationStatus" role="status" hidden></div>
         <div id="timer" hidden>
           <div id="reading"><svg viewBox="0 0 20 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 2h16M2 24h16M4 2v3c0 5 5 6 5 8s-5 3-5 8v3m12-22v3c0 5-5 6-5 8s5 3 5 8v3"/><path d="M6 7h8l-4 4zM6 22l4-5 4 5z" fill="currentColor" stroke="none"/></svg>
           <output id="sec" aria-live="off"></output><span>秒</span></div>
@@ -662,28 +657,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // Character plans. Every column has a profession, a prop rig, a face and a wardrobe recipe.
 const NightCast=(()=>{
  const chapters=[
-  ['雨夜值守','铜灯','看鞋、餐袋和逆雨',0xc16d37,0x7c3627,0xffdb98,0xffe7be,0x94c8f4,
-  '夜班骑手小孟 布草员阿珊 老住客梁叔 厨房周姨 水电工方师傅 还伞的文姐 店员杨哥 赶车的小鲁 前台阿蔓 送货的许叔 暖汤铺秦婶 送餐员胡哥 房客池姐 维修员小何 交班的吴伯 邻店苏姨',
-  '前台订的夜宵。 干毛巾送来了。 十七号房的钥匙。 给大伙熬了姜汤。 我来查跳闸。 还你们店的伞。 店里的猫找到了。 末班车停了。 我来接前台的班。 给厨房送干货。 这碗汤给门房。 楼上的客人点的餐。 正门淹到台阶了。 侧门灯又坏了？ 钥匙交给你了。 猫在店门口淋雨呢。'],
-  ['末班车','车灯','看清脚步，留意肩边逆雨',0x326187,0x233346,0xd4bf83,0xc5e3ff,0x769bf1,
-  '站口小陶 票亭陈姐 调度高伯 食堂谢姨 电工万师傅 江堤罗姐 站务小梁 夜班司机徐哥 查票员程姐 库房白师傅 车站林婶 送餐员阿森 换班的小玉 检修员常哥 门房丁叔 志愿者余姨',
-  '站口的饭。 包裹在这儿。 车库钥匙给你。 还有一碗汤。 检票机修好了。 雨伞还给你。 候车室的猫。 末班到站了。 我刚交了班。 车票装箱了。 带了热汤。 盒饭送来了。 车上的伞。 来查一下线路。 我来还钥匙。 猫跟上车了。'],
-  ['散戏之后','折扇','核对台词与点头、摇头',0x9e3447,0x372837,0xe6bb72,0xffdfce,0xa993e2,
-  '送饭小温 戏服师阿萍 鼓师陈伯 茶房柳姨 灯控杜师傅 琴师小梅 剧务小沈 场记阿健 报幕员肖姐 道具师耿叔 后台王婶 梨园小冯 卖花的阿梨 布景师史哥 看台左伯 老票友庄姨',
-  '后台的盒饭。 箱里是戏服。 门钥匙给你。 喝点润喉汤。 我来换灯泡。 台口捡到的伞。 帮忙认认猫。 刚刚散场。 今晚满座了。 道具装箱了。 再喝点热汤。 夜宵到了。 伞拿回来了。 来检查电闸。 大门要锁了。 猫在戏院门口。'],
-  ['花房电梯','花冠','数胸前的花',0x47795b,0x253f39,0xe4c990,0xe2fee0,0x62b7be,
-  '茶点师阿岚 苗圃叶姐 园丁林伯 花房胡婶 水泵师庄哥 植物画师郭姐 花市小魏 搬花工阿帆 插花师许姐 果园袁叔 厨房钟姨 花店小余 植保员潘姐 花架师曾哥 园门江伯 种花的徐婶',
-  '送茶点来。 纸箱里是种子。 花房的钥匙。 荷叶汤还热。 水泵修好了。 还你那把伞。 花盆旁的猫。 花刚搬完。 明天花市见。 给你一箱梨。 我来送汤。 送餐到花房。 温室里的伞。 我带了工具。 大门落锁了。 猫钻进花房了。'],
-  ['零点钟铺','摆钟','看表盘单针指向',0x976642,0x3a3029,0xf1ce82,0xffe2ad,0x89a3cf,
-  '面馆小施 钟表店吴姐 守时员郑叔 送茶的桂姨 修表匠马哥 收藏家小文 店员阿良 学徒小卢 调音师孙姐 货运宋叔 钟楼赵婶 外送阿生 旧货铺谢姐 上弦工曹哥 钟铺吕伯 南街蒋姨',
-  '汤面刚做好。 一箱旧表。 这是店门钥匙。 茶汤给你。 我来换齿轮。 这把伞还你。 店里的花猫。 大钟已上弦。 刚校了钟。 钟摆装箱了。 带了夜宵汤。 饭点过了吧。 找到你的伞了。 来检查机芯。 忘带钥匙了？ 猫跳上了柜台。'],
-  ['夜航渡船','浮标','敲几声就该亮几盏灯',0x236f7e,0x1d343e,0xe59b50,0xc9edf7,0x77caff,
-  '码头小鲁 行李员杜姐 引航员夏叔 鱼汤铺齐姨 船电工柯哥 渡口小白 水手蒋哥 摆渡人林哥 检票员萧姐 渔具店魏伯 船厨姜婶 配餐小郑 码头沈姐 船坞丁师傅 守塔人艾伯 海边的蓝姨',
-  '船上订的餐。 行李送到。 船舱的钥匙。 鱼汤别放凉。 甲板灯修好了。 码头捡到的伞。 猫跑上船了。 今天停航了。 票已经收齐。 给你一箱渔具。 这碗汤给你。 夜班的饭。 伞在渡口找到。 修船工具借你。 钥匙交给你。 这是船上的猫。'],
-  ['长街灯会','星灯','每轮重看花、钟或灯',0xa44032,0x4a262d,0xffcc70,0xffe4b6,0xc994cb,
-  '甜点铺阿晋 灯坊小汪 纸艺师白叔 元宵摊陈姨 灯架师韦哥 灯谜主持何姐 花灯匠小邹 巡场阿诚 剪纸师江姐 彩纸铺周伯 厨房唐婶 团圆面小方 布艺师顾姐 接线员朱哥 牌楼宋伯 东街包姨',
-  '给你送点心。 彩灯在箱里。 灯坊钥匙。 元宵趁热吃。 灯串修好了。 雨伞送回来。 灯下的猫。 灯会要散了。 记得来看灯。 彩纸装好了。 甜汤刚煮好。 团圆面送到。 谢谢你借伞。 线已经接好了。 库房要锁了。 小猫找家呢。']
- ].map(([title,icon,tip,cloth,dark,trim,key,sky,people,speech],i)=>({n:i+1,title,icon,tip,cloth,dark,trim,key,sky,people:people.split(' '),speech:speech.split(' ')}));
+  ['雨夜值守','铜灯','狐面与绣鞋',0xc16d37,0x7c3627,0xffdb98,0xffe7be,0x94c8f4,
+  '夜班骑手小孟 布草员阿珊 老住客梁叔 厨房周姨 水电工方师傅 还伞的文姐 店员杨哥 赶车的小鲁 前台阿蔓 送货的许叔 暖汤铺秦婶 送餐员胡哥 房客池姐 维修员小何 交班的吴伯 邻店苏姨'],
+  ['末班车','车灯','甲壳与长耳',0x326187,0x233346,0xd4bf83,0xc5e3ff,0x769bf1,
+  '站口小陶 票亭陈姐 调度高伯 食堂谢姨 电工万师傅 江堤罗姐 站务小梁 夜班司机徐哥 查票员程姐 库房白师傅 车站林婶 送餐员阿森 换班的小玉 检修员常哥 门房丁叔 志愿者余姨'],
+  ['散戏之后','折扇','羽扇与盘角',0x9e3447,0x372837,0xe6bb72,0xffdfce,0xa993e2,
+  '送饭小温 戏服师阿萍 鼓师陈伯 茶房柳姨 灯控杜师傅 琴师小梅 剧务小沈 场记阿健 报幕员肖姐 道具师耿叔 后台王婶 梨园小冯 卖花的阿梨 布景师史哥 看台左伯 老票友庄姨'],
+  ['花房电梯','花冠','花瓣与翅翼',0x47795b,0x253f39,0xe4c990,0xe2fee0,0x62b7be,
+  '茶点师阿岚 苗圃叶姐 园丁林伯 花房胡婶 水泵师庄哥 植物画师郭姐 花市小魏 搬花工阿帆 插花师许姐 果园袁叔 厨房钟姨 花店小余 植保员潘姐 花架师曾哥 园门江伯 种花的徐婶'],
+  ['零点钟铺','摆钟','齿轮与铜环',0x976642,0x3a3029,0xf1ce82,0xffe2ad,0x89a3cf,
+  '面馆小施 钟表店吴姐 守时员郑叔 送茶的桂姨 修表匠马哥 收藏家小文 店员阿良 学徒小卢 调音师孙姐 货运宋叔 钟楼赵婶 外送阿生 旧货铺谢姐 上弦工曹哥 钟铺吕伯 南街蒋姨'],
+  ['夜航渡船','浮标','灯罩与鱼鳍',0x236f7e,0x1d343e,0xe59b50,0xc9edf7,0x77caff,
+  '码头小鲁 行李员杜姐 引航员夏叔 鱼汤铺齐姨 船电工柯哥 渡口小白 水手蒋哥 摆渡人林哥 检票员萧姐 渔具店魏伯 船厨姜婶 配餐小郑 码头沈姐 船坞丁师傅 守塔人艾伯 海边的蓝姨'],
+  ['长街灯会','星灯','花灯与面具',0xa44032,0x4a262d,0xffcc70,0xffe4b6,0xc994cb,
+  '甜点铺阿晋 灯坊小汪 纸艺师白叔 元宵摊陈姨 灯架师韦哥 灯谜主持何姐 花灯匠小邹 巡场阿诚 剪纸师江姐 彩纸铺周伯 厨房唐婶 团圆面小方 布艺师顾姐 接线员朱哥 牌楼宋伯 东街包姨']
+ ].map(([title,icon,tip,cloth,dark,trim,key,sky,people],i)=>({n:i+1,title,icon,tip,cloth,dark,trim,key,sky,people:people.split(' ')}));
  const rigs='rider parcel uncle aunt electric umbrella cat sprint sister parcel aunt rider umbrella electric uncle cat'.split(' ');
  const faces=[0,7,5,10,2,8,1,0,6,3,11,1,7,2,4,9];
  const hats=['便帽','短檐帽','圆框镜','针织帽','工作帽','围巾','软毡帽','护耳','束发带','方框镜','针织披肩','布帽','宽檐帽','防风镜','毛线帽','圆领巾'];
@@ -695,7 +683,7 @@ const NightCast=(()=>{
   heron:['白鹭客','白色羽片面具的细长喙伸出很远。'],
   ivory:['白篷客','白色长雨披的肩头撑开两把小伞。'],
   obsidian:['黑帆客','黑色长雨衣两侧有随步伐开合的反光鳍片。'],
-  backstep:['风车客','外套正中有一枚红白六叶风车，一直在转。'],
+  backstep:['风车客','红白面具下，胸口的六叶风车一直在转。'],
   crooked:['斜面客','面罩斜扣在一侧，转动时会越歪越厉害。'],
   twin:['双影客','肩旁还悬着第二张面具。'],
   sleeve:['三袖客','外套右边多了一只自己摆动的空袖。'],
@@ -706,15 +694,23 @@ const NightCast=(()=>{
   stacked:['重檐客','两层帽檐从头顶散开，悬在半空。'],
   sweet:['糖画客','拿糖葫芦的成年摊主戴着彩色糖画眼罩。'],
   swirl:['旋糖客','举着棒棒糖的成年摊主戴着彩色糖画眼罩。'],
-  gang:['反光衣跑者','卷袖夹克、橙色反光袖，不减速就直冲门内。'],
-  hunter:['银盔跑者','戴着银色护目镜，压低身子加速闯门。'],
-  stair:['急阶客','从第一阶就跑向门口，脚步密而快。'],
-  wrongMark:['错签客','胸前标记与本轮提示不符。'],
-  wrongCount:['错数客','再核对一遍本轮提示和胸前标记。'],
-  wrongTurn:['错时客','胸前标记没有对上本轮提示。']
+  gang:['反光衣跑者','橙黑面甲配反光袖，低头向门内冲刺。'],
+  hunter:['银盔跑者','头戴银色面甲，压低身子加速闯门。'],
+  stair:['急阶客','戴着尖顶面甲，从楼梯直冲门口。'],
+  wrongRider:["狐面骑手","头盔下是红白狐面，两只尖耳向上竖起。","fox"],
+  wrongParcel:["甲虫客","脸上扣着青铜甲壳，两支大钳向上弯起。","beetle"],
+  wrongCat:["夜蛾客","面具两侧展开带金色眼斑的蛾翼。","moth"],
+  wrongUmbrella:["水母客","蓝色伞盖罩住头，垂下发亮的长穗。","medusa"],
+  wrongElectric:["线圈客","铜线圈围着头部，两根亮杆伸向两侧。","coil"],
+  wrongAunt:["锦鲤客","橘红鱼面两边张着扇形金鳍。","koi"],
+  nod:["孔雀客","面具上方展开一扇蓝绿色孔雀翎。","peacock"],
+  shake:["盘角客","面具两侧各有一只向内卷的粗羊角。","ram"],
+  wrongMark:["重瓣客","两层巨大的红花瓣围住整张面具。","bloom"],
+  wrongCount:["提灯客","铜框灯罩扣在头上，横向光带缓缓转动。","beacon"],
+  wrongTurn:["齿轮客","大铜齿轮围住面罩，左右小齿轮跟着转。","cog"]
  };
  const normal={rooster:'parcel',stag:'parcel',owl:'sister',hare:'sister',heron:'sprint',ivory:'sister',obsidian:'sprint',backstep:'sister',gang:'sprint',hunter:'sister',rush:'sprint',bolt:'sister',stair:'sprint',fakeA1:'aunt',leak:'rider',laces:'rider',nod:'uncle',shake:'uncle',wrongCat:'cat',wrongParcel:'parcel',wrongUmbrella:'umbrella',wrongElectric:'electric',wrongAunt:'aunt',wrongRider:'rider',redEcho:'umbrella'};
- const labels={rush:'折返跑者',bolt:'快步来客',fakeA1:'绣鞋客',leak:'漏底客',laces:'拖带客',nod:'反话点头客',shake:'反话摇头客',redEcho:'鞋影客',wrongCat:'借伞人',wrongParcel:'寻猫人',wrongUmbrella:'送汤人',wrongElectric:'抱花人',wrongAunt:'送果人',wrongRider:'提靴人'};
+ const labels={rush:'折返跑者',bolt:'快步来客',fakeA1:'绣鞋客',leak:'漏底客',laces:'拖带客',redEcho:'鞋影客'};
  const prefix=['侧门','蓝线','南台','藤廊','铜街','灯塔','月巷'];
  const profiles=[],byId={};
  const graph=['crooked','twin','sleeve','screen','orbit','wing','effigy','stacked','sweet','swirl','stair'];
@@ -750,9 +746,8 @@ const NightCast=(()=>{
      const id=(k+1)+(odd?'X':'R')+String(i+1).padStart(2,'0');
      const name=odd?prefix[k]+(forms[kind]?.[0]||labels[kind]):c.people[ref];
      const gesture=k===2&&!odd&&[2,3,10,14].includes(i)?(i===3||i===14?'nod':'shake'):null;
-     const spoken=kind==='backstep'?'我来赶末班车。':kind==='ivory'?'借个地方避雨。':kind==='obsidian'?'还来得及吗？':kind==='gang'?'反光衣跑者直冲门内！':kind==='hunter'?'银盔跑者直冲门内！':gesture==='nod'?'看，我在点头。':gesture==='shake'?'看，我在摇头。':kind==='sweet'?'糖葫芦刚做好。':kind==='swirl'?'给你留了颗糖。':c.speech[ref];
-     const p={id,name,night:k+1,slot:i,kind,rig,odd,ref,fid,hat,gesture,wear:kind==='gang'?'橙色反光袖、卷袖夹克':kind==='hunter'?'折边兜帽、银色护目镜':rig==='rider'?'骑行盔':hats[hat],line:'“'+spoken+'”',age,sex:age>5?'女':'男',figure:((k*3+i*7)%9-4)/100};
-     if(['rooster','hare','heron','stag','owl','ivory','obsidian','backstep'].includes(kind))p.wear=forms[kind][1];
+     const p={id,name,night:k+1,slot:i,kind,rig,odd,ref,fid,hat,gesture,wear:kind==='gang'?'橙色反光袖、卷袖夹克':kind==='hunter'?'折边兜帽、银色护目镜':rig==='rider'?'骑行盔':hats[hat],age,sex:age>5?'女':'男',figure:((k*3+i*7)%9-4)/100};
+     if(forms[kind]?.[2]||['rooster','hare','heron','stag','owl','ivory','obsidian','backstep'].includes(kind))p.wear=forms[kind][1];
      byId[id]=p;profiles.push(p);return p
    };
    return {good:rigs.map((a,i)=>build(a,i,false)),odd:bad.map((a,i)=>build(a,i,true))}
@@ -760,22 +755,10 @@ const NightCast=(()=>{
  function mark(p,roll=0){
   if(!p)return {};
   const n=p.night,rule=n===7?[4,5,6][roll%3]:n;
-  const bad=['wrongMark','wrongCount','wrongTurn'].includes(p.kind);
-  const pool={4:[2,3],5:[12,3,6,9],6:[2,3]}[rule];
-  if(!pool)return {rule};
-  const j=(Math.floor(roll/4)+p.slot)%pool.length,value=pool[j],shown=bad?pool[(j+1)%pool.length]:value;
-  return {rule,value,shown}
+  // Decorative pins only. No hidden target and no connection to identity.
+  return {rule}
  }
- function prompt(v){
-   const m=v.mark||{},x=m.value;
-   return ({4:'胸花应有 '+x+' 朵',5:'单针应指 '+x+' 点',6:'敲 '+x+' 声 · 应亮 '+x+' 灯'})[m.rule]||chapters[(v.night||1)-1].tip
- }
- function reason(v){
-   const m=v.mark;
-   if(!m||m.value===m.shown)return '';
-   return prompt(v)+'，实际'+({4:'有 '+m.shown+' 朵。',5:'指向 '+m.shown+' 点。',6:'亮了 '+m.shown+' 灯。'})[m.rule]
- }
- return {chapters,forms,normal,profiles,byId,cast,mark,prompt,reason}
+ return {chapters,forms,normal,profiles,byId,cast,mark}
 })();
 if(typeof module!=='undefined')module.exports=NightCast;
 
@@ -794,21 +777,14 @@ const Night=(()=>{
     tracks:'门外没有人，湿脚印却一路走到了门口。',
     pram:'空推车没人推，却沿着站台向车门滑来。',
     bicycle:'单车没有骑手，却自己转向车门。',
-    redEcho:'来人穿的是普通鞋，旁边的水里还映着一双红绣花鞋。',
-    rush:'他突然压低双肩，朝门内冲刺。看到这个动作就要关门。',bolt:'她突然向门内冲刺，关门要留出门锁扣合的时间。',
+    redEcho:'还伞人戴着水纹面具，水里多出一双红绣鞋。',
+    rush:'来客戴箭纹面甲，压低双肩冲向门内。',bolt:'来客戴箭纹面甲，突然向门内冲刺。',
     peony:'留意门垫，那里多了一双红绣花鞋。',
     oxford:'门垫上有一双没人穿的棕皮鞋。',
     canvas:'门垫上有一双没人穿的白球鞋。',
-    leak:'外卖袋在漏汤，汤汁已经滴到地上了。',
-    fakeA1:'送汤的来客穿着红绣花鞋。',
-    laces:'松开的白鞋带拖到了门垫上。',
-    nod:'他说自己在摇头，实际却在点头。',shake:'他说自己在点头，实际却在摇头。',
-    wrongCat:'他说是来还伞，怀里抱的却是一只猫。',
-    wrongParcel:'他说抱着猫，双手托着的却是纸箱。',
-    wrongUmbrella:'她说送来了热汤，手里却只有一把伞。',
-    wrongElectric:'他说手里拿着花盆，实际提的是工具箱。',
-    wrongAunt:'她端着一碗汤，却说端着一盘苹果。',
-    wrongRider:'他说拎着雨靴，袋子里装的却是餐盒。'
+    leak:'骑手戴着垂纹面具，餐袋还在漏汤。',
+    fakeA1:'来客戴绣花面具，脚穿红绣花鞋。',
+    laces:'骑手戴条纹面具，松开的鞋带拖到了门垫上。',
   };
   for(const [k,[title,reason]] of Object.entries(cast.forms))clues[k]=reason;
   const danger=visit=>Object.prototype.hasOwnProperty.call(clues,visit.kind);
@@ -832,14 +808,14 @@ const Night=(()=>{
   function pace(kind,n=1,r=Math.random,profile=null,roll=0){
     const fast=runs(kind),still=empty(kind),jitter=r(),a=fast?r():0,b=fast?r():0;
     const gesturing=profile?.gesture||kind==='nod'||kind==='shake';
-    const speech=still||fast||gesturing?0:r();
+    const timing=still||fast||gesturing?0:r();
     const salt=(Math.floor(jitter*4294967296)^(roll+1)*1217759^(profile?.slot||0)*31337^n*59969)>>>0;
-    const v={kind,night:n,profile,roll,mark:cast.mark(profile,roll),salt,jitter,a,b,speech};
+    const v={kind,night:n,profile,roll,mark:cast.mark(profile,roll),salt,jitter,a,b,timing};
     return score(v,fast?'charge':still?'empty':jitter<.25?'brisk':jitter>.81?'hesitate':'walk')
   }
-  // One score drives contacts, pose, spoken clue, sound and the lock timer.
+  // One score drives contacts, pose, breathing, sound and the lock timer.
   function score(v,style){
-    const {kind,night:n,profile,salt,jitter,a,b,speech}=v;
+    const {kind,night:n,profile,salt,jitter,a,b,timing}=v;
     const rng=stream(salt),base=profile?.rig||images[kind]||({fakeA1:'aunt',leak:'rider',laces:'rider'})[kind]||kind;
     const chase=style==='charge',stair=kind==='stair'||pursuer(kind),hurry=style==='brisk'||style==='dash';
     const pivot=stair?0:chase?4+Math.floor(rng()*3):style==='dash'?2+Math.floor(rng()*3):5;
@@ -861,13 +837,13 @@ const Night=(()=>{
       times.push(times[i-1]+interval+(i===pivot+1?pause:0))
     }
     const walk=times[11],still=empty(kind),cue=times[pivot]+pause;
-    const wait=still?0:chase?cue:profile?.gesture||kind==='nod'||kind==='shake'?walk*.865:walk*(.52+speech*.14);
+    const wait=still?0:chase?cue:profile?.gesture||kind==='nod'||kind==='shake'?walk*.865:walk*(.52+timing*.14);
     const limit=still?4.45-.116*n:chase?walk:walk+2.63-.115*n+.32*rng();
-    const beat=v.mark.rule===6?v.mark.value:3;
+    const beat=v.mark.rule===6&&v.jitter<.5?2:3;
     const taps=beat===2?[.026,.28+.072*rng()]:[.026,.17+.144*rng(),.436+.213*rng()];
     const breakTime=.39+.246*rng();
     return Object.assign(v,{style,chase,pivot,pause,cue,times,wait,limit,breakTime,taps,
-      reveal:chase?Math.max(0,cue-.16):walk*(.43+.31*rng()),delay:normal[kind]?wait:0,
+      reveal:chase?Math.max(0,cue-.16):walk*(.43+.31*rng()),delay:0,
       rapPeriod:2.15+.71*rng(),dimAt:!still&&rng()<.39?walk*(.17+.3*rng()):-1})
   }
   function stage(v,t){
@@ -891,8 +867,7 @@ const Night=(()=>{
     const roles=shuffle(eligible,rng);
     roles.forEach((v,i)=>score(v,i<2?'dash':i===2?'hesitate':i<5?'brisk':'walk'));
     if(first)score(deck[0],'intro');
-    // Spread the secondary charges apart. A trade clue never turns into a rush
-    // before the player has heard it. Only visibly equipped anomalies can run.
+    // Spread the secondary charges apart. Retain the existing set of eligible costumes.
     const costumeSlot=v=>devices.includes(v.kind)&&v.profile?.slot<10;
     const pool=shuffle(deck.map((v,i)=>i).filter(i=>costumeSlot(deck[i])&&(!first||i>4)),rng);
     let added=0;
@@ -973,14 +948,12 @@ const Night=(()=>{
     pram:'空推车自行滑向车门',bicycle:'单车没有骑手，仍在转向',
     tracks:'湿脚印正一步步靠近',redEcho:'脚穿便鞋，水里是红绣鞋',
     fakeA1:'脚上是红绣花鞋',leak:'袋底正往下滴汤',laces:'白鞋带拖出很长一截',
-    nod:'眼前的人正在点头',shake:'眼前的人正在摇头',
-    wrongCat:'怀里抱着一只猫',wrongParcel:'手里托着纸箱',wrongUmbrella:'手里握着一把伞',wrongElectric:'提着工具箱',
-    wrongAunt:'手里端着一碗汤',wrongRider:'手里提着餐袋'
   };
   const ordinary={rider:'提着餐袋，袋底干净',parcel:'手里托着纸箱',sprint:'双手空着',sister:'双手空着',
     aunt:'手里端着一碗汤',uncle:'手里提着钥匙',cat:'怀里抱着一只猫',umbrella:'手里握着一把伞',electric:'提着工具箱'};
   function seen(v,t){
-    const k=v.kind,m=v.mark||{},p=v.profile;
+    const k=v.kind,p=v.profile;
+    if(cast.forms[k]?.[2])return cast.forms[k][1];
     if(rolling(k))return details[k];
     if(['hare','stag','rooster','owl','heron','ivory','obsidian','backstep'].includes(k))return details[k];
     if(v.chase&&t>=v.cue)return details[k]&&runs(k)?details[k]:'压肩加速，直冲门内';
@@ -991,18 +964,9 @@ const Night=(()=>{
     if(v.side&&t<.35)return '侧面有脚步声';
     if(runs(k)||t<(v.side?.35:(v.times?.[4]??.44)))return '脚步声正在靠近';
     if(devices.includes(k))return t<(v.reveal??0)+.23?'留意头部和双肩':details[k];
-    if(k==='nod'||k==='shake'||p?.gesture)return t<Math.max(v.wait||0,v.times?.[9]||0)+.12?'留意点头或摇头':details[p?.gesture||k];
     if(details[k])return details[k];
-    if(m.value)return compare(v,t);
     if(v.style==='dash'&&t>v.times[9])return '脚步已放缓';
-    return ordinary[p?.rig||k]||(m.value?'核对胸前标记':'留意随身物品')
-  }
-  function compare(v,t){
-    const m=v.mark;
-    if(!m?.value||t<(v.side?.35:(v.times?.[4]??.44)))return '';
-    const subject={4:'胸花',5:'单针',6:'亮灯'}[m.rule];
-    const unit={4:'朵',5:'点',6:'盏'}[m.rule];
-    return subject+' '+m.shown+unit
+    return ordinary[p?.rig||k]||'面部可见'
   }
   function itinerary(night=1,r=Math.random,extra=false){
     const n=night===8?1+Math.floor(r()*7):night,first=night===1&&!extra;
@@ -1038,10 +1002,7 @@ const Night=(()=>{
     return orchestrate(deck.map(p=>pace(p.kind,n,r,p.id?p:null,Math.floor(r()*32))),n,first)
   }
 
-  function face(g){
-    const passed=g.visit.limit-g.remaining;
-    return g.hidden?'landing':(g.visit.delay||0)>passed ? normal[g.visit.kind] : g.visit.kind;
-  }
+  function face(g){return g.hidden?'landing':g.visit.kind}
   function begin(visit){return {visit,hidden:!!visit.side,phase:'knock',age:0,remaining:visit.limit,verdict:null}}
   function change(g,phase){g.phase=phase;g.age=0}
   const canInvite=g=>g.phase==='watch'&&!empty(g.visit.kind);
@@ -1061,7 +1022,7 @@ const Night=(()=>{
   function act(g){
     if(g.phase==='knock'){change(g,'opening');return true}
     if(g.phase!=='watch'&&g.phase!=='opening'&&g.phase!=='quiet')return false;
-    // The reveal delay controls dialogue only. The guest's identity is fixed.
+    // The identity and its physical costume stay fixed for this encounter.
     g.closeFrom=g.phase==='opening'?Math.min(1,g.age/.66):1;
     g.verdict=g.hidden?'neutral':danger(g.visit)?(g.remaining+1e-7>=lock?'safe':'late'):g.visit.kind==='landing'?'neutral':'wrong';
     if(g.verdict==='safe'&&g.phase==='watch')g.hits=collision(g.visit,g.remaining);
@@ -1092,7 +1053,7 @@ const Night=(()=>{
     return a>1.64?0:Math.min(1,a/.082)*Math.exp(-3.24*Math.max(0,a-.082))
   }
   const thunderDue=(t,dt)=>Math.floor((t-2.57)/stormPeriod)>Math.floor((t-dt-2.57)/stormPeriod);
-  return {storm,thunderDue,rolling,seen,compare,counterflow,target,entryTime,devices,sidestep,score,direction,impact,collision,pursuer,runs,pace,stage,lock,empty,photos,images,itinerary,begin,danger,act,canInvite,invite,tick,clues,face,names,normal};
+  return {storm,thunderDue,rolling,seen,counterflow,target,entryTime,devices,sidestep,score,direction,impact,collision,pursuer,runs,pace,stage,lock,empty,photos,images,itinerary,begin,danger,act,canInvite,invite,tick,clues,face,names,normal};
 })();
 if(typeof module!=='undefined')module.exports=Night;
 
@@ -2434,28 +2395,24 @@ function blossom(obj,x,y,z,size,color){
  }
  orb(f,0x985022,0,0,.15,.34,.34,.19);return f
 }
+// A single small lapel ornament is shared by both sides of each chapter.
+// Keep it off the centreline so it cannot be mistaken for a puzzle panel.
 function insignia(p,torso,m){
- if(!m?.value||![4,5,6].includes(m.rule))return;
- const b=group(torso,0,.401,.211);
- b.scale.setScalar(1.14);
- if(Night.pursuer(p.kind))b.position.set(0,.193,.207);
- if(p.rig==='cat'){b.position.set(-.129,.425,.266);b.scale.setScalar(.91)}
- const gold=metalGold(),enamel=shine(0x222728);
- if(m.rule===5){
-  orb(b,enamel,0,0,0,.104,.104,.026);timepiece(b,0,.028,.094,m.shown)
+ if(!m||![4,5,6].includes(m.rule))return;
+ const b=group(torso,-.116,.407,p.rig==='cat'?.197:.154);
+ b.rotation.y=-.28;
+ const gold=metalGold();
+ if(m.rule===4){
+   for(const s of [-1,1])orb(b,0x31614d,s*.021,-.026,.012,.015,.033,.009).rotation.z=.73*s;
+   blossom(b,0,0,.026,.039,plainPetal())
+ }else if(m.rule===5){
+   orb(b,0x282728,0,0,0,.046,.047,.022);
+   timepiece(b,0,.024,.041,9);
+   cord(b,gold,.003,[[0,-.042,0],[.044,-.108,.024],[.092,-.075,.034]])
  }else{
-   const flowers=m.rule===4,w=flowers?.097:.083;
-   box(b,enamel,0,0,-.01,.292,.116,.038);
-   for(const s of [-1,1])box(b,gold,0,s*.055,.013,.289,.004,.006);
-   for(let i=0;i<m.shown;i++){
-    const x=(i-(m.shown-1)/2)*w;
-    if(flowers)blossom(b,x,0,.028,.045,plainPetal());
-    else{
-     ring3(b,gold,.034,.006,x,0,.016);
-     orb(b,plain(0xffdb85),x,0,.02,.028,.028,.022);
-     orb(b,plain(0xffffd8),x-.005,.007,.038,.014,.014,.005)
-    }
-   }
+   orb(b,0x413224,0,0,0,.036,.043,.016);
+   ring3(b,gold,.028,.006,0,0,.016);
+   orb(b,plain(0xffdc92),0,0,.018,.024,.024,.015)
  }
  batch(b)
 }
@@ -2590,7 +2547,7 @@ function regalia(p,chest,skull,strap,body,mark){
  }
  if(p.hat===5||p.hat===10||p.hat===15){collar(p.hat===15?trim:fabric);if(p.hat===10)cape(.012,.278,fabric)}
  const disguise=['crooked','effigy','screen','sweet','swirl'].includes(k);
- if(!disguise&&p.rig!=='rider'){
+ if(!p.odd&&p.rig!=='rider'){
    const h=p.hat;
    if([2,9,13].includes(h)){
      for(const s of [-1,1]){
@@ -2611,7 +2568,7 @@ function regalia(p,chest,skull,strap,body,mark){
      if(h===4||n===2)orb(hat,gold,0,.084,.13,.017,.017,.004)
    }
  }
- // Keep the hat clear. Only the countable breast pin carries flowers.
+ // Pins are chapter decoration. Faces carry the readable silhouette.
  batch(garment);batch(hat);insignia(p,chest,mark);
  const motion=[];
  const mask=(root,blank=false)=>carvedMask(root,blank,n,motion);
@@ -3489,6 +3446,239 @@ function parade(p,chest,skull,strap,body,mark){
  return {animate(t,u,d,w){for(const f of moves)f(t,u,d,w)}}
 }
 
+// Practical costume pieces. Their resting silhouette carries the whole cue,
+// including behind glass, in queues, and with reduced motion or muted audio.
+function faceProp(kind,skull,profile){
+ const k=kind,theme=NightCast.forms[k]?.[2];
+ if(!Night.danger({kind:k}))return null;
+ skull.userData.visage.visible=false;
+ if(profile&&((costumes.has(k)&&k!=='backstep')||['effigy','screen','crooked'].includes(k))){
+   return {type:k,tick(){}}
+ }
+ const type=theme||({rush:'arrow',bolt:'arrow',stair:'arrow',hunter:'steel',gang:'copper',leak:'drop',fakeA1:'peony',
+   laces:'braid',redEcho:'wave',sweet:'candy',swirl:'candy',backstep:'wheel',twin:'twin',wing:'wing',sleeve:'sleeve',stacked:'hats',orbit:'stars'})[k]||'ivory';
+ const root=group(skull,0,.002,.024),plate=group(root),parts=[];
+ root.name='face-prop-'+type;
+ const enamel=(color,lit=.14)=>shine(color,29,0x70584c,{emissive:new T.Color(color).multiplyScalar(lit)});
+ const pale=enamel(0xf4e2bf,.25),red=enamel(0xcb301b,.21),jade=enamel(0x217772,.24),black=enamel(0x141920,.08);
+ const gold=enamel(0xdca45b,.26),ice=enamel(0x87d7e2,.28),silver=enamel(0xb7cbd3,.22);
+ const glow=plain(0xffdda0),sides=[-1,1],pulse=plain(0xa1eef5);
+ const accent=({beetle:jade,moth:jade,koi:red,medusa:ice,peacock:jade,ram:black,bloom:red,steel:silver,copper:red,
+   arrow:red,drop:ice,peony:red,braid:gold,candy:red,wave:jade,sleeve:jade,wing:red,twin:black})[type]||gold;
+ const surface=({beetle:jade,peacock:jade,koi:red,ram:black,medusa:ice,beacon:black,steel:silver,copper:black,wing:black,stars:black,arrow:black})[type]||pale;
+ const tinted=surface!==pale;
+ const rim=tinted?gold:red;
+ // Fired ceramic shell, tapered jaw, emphasized brow and inlaid lenses.
+ function relief(){
+   shell(plate,surface,[[-.136,.014,.018,0,.076],[-.124,.052,.042,0,.074],[-.075,.094,.092,0,.048],
+      [-.033,.12,.122,0,.032],[.026,.128,.138,0,.022],[.076,.118,.118,0,.013],[.115,.099,.095,0,-.003],
+      [.142,.063,.069,0,-.012],[.157,.006,.009,0,-.02]],48,(v,c,s,i)=>{
+        v.z+=.012*max(0,c)**22*(i===3?1:.35);
+        v.y+=.015*abs(s)**3*(i<4?1:0)
+      });
+   for(const s of sides){
+     const eye=group(plate,.054*s,.009,.149);eye.rotation.set(0,s*.427,s*.227);
+     orb(eye,rim,0,0,0,.054,.025,.013);
+     orb(eye,black,0,0,.007,.045,.016,.011);
+     orb(eye,accent===ice?pulse:glow,.006*s,0,.018,.018,.0038,.0027);
+     const line=[[.014,.044,.161],[.051,.066,.144],[.088,.08,.101],[.116,.064,.046]];
+     cord(plate,rim,.007,line.map(([x,y,z])=>[s*x,y,z]),10);
+     cord(plate,gold,.0035,[[s*.11,-.035,.087],[s*.078,-.084,.103],[s*.041,-.119,.103],[0,-.135,.093]]);
+     for(let j=0;j<2;j++){
+       const h=-.021-.024*j;
+       cord(plate,accent,.006,[[s*.112,h+.012,.08],[s*.088,h,.116],[s*.053,h-.02,.143-j*.005]],9)
+     }
+   }
+   const lozenge=box(plate,gold,0,.085,.136,.031,.031,.007);lozenge.rotation.z=.785;
+   orb(plate,accent,0,.085,.143,.009,.009,.007)
+ }
+ function sweep(p,mat,pts,width){
+   // Parallel transported sections allow a polished horn to curve back in.
+   const spine=new T.CatmullRomCurve3(pts.map(v=>V(...v))),n=28,around=14;
+   const axes=spine.computeFrenetFrames(n,false),pos=[],uv=[],idx=[];
+   for(let i=0;i<=n;i++){
+      const t=i/n,mid=spine.getPointAt(t);
+      for(let j=0;j<=around;j++){
+        const a=TAU*j/around,r=width*(.018+pow(1-t,.61))*(1+.053*cos(14*t*PI));
+        const v=mid.clone().addScaledVector(axes.normals[i],r*cos(a)).addScaledVector(axes.binormals[i],r*sin(a));
+        pos.push(v.x,v.y,v.z);uv.push(j/around,t);
+        const q=pos.length/3-1;
+        if(i&&j)idx.push(q-around-2,q-around-1,q,q-around-2,q,q-1)
+      }
+   }
+   mesh(p,geo(pos,uv,idx),mat)
+ }
+ function feather(p,col,len,w){
+    shell(p,col,[[0,.003,.003],[.26*len,w*.57,.009],[.67*len,w,.016],[.86*len,w*.84,.012],[len,.003,.003]],16);
+    rod(p,gold,.0026,[0,0,.005],[0,len*.86,.016])
+ }
+ if(!['beacon','cog'].includes(type))relief();
+ if(type==='fox'){
+   for(const s of sides){
+     const ear=group(plate,s*.084,.071,-.016);ear.rotation.z=-s*.31;
+     shell(ear,pale,[[0,.061,.054],[.061,.076,.044],[.148,.047,.027],[.222,.014,.014],[.247,.003,.004]],24);
+     shell(ear,red,[[.014,.024,.017,0,.049],[.054,.053,.015,0,.046],[.133,.028,.01,0,.031],[.207,.002,.003,0,.019]],18);
+     for(let j=0;j<3;j++){
+       const tuft=group(plate,s*.089,-.065+.029*j,.084);tuft.rotation.z=-s*(1.5-.275*j);
+       feather(tuft,j===1?red:pale,.096,.028)
+     }
+     cord(plate,red,.011,[[s*.011,.047,.157],[s*.058,.059,.147],[s*.09,.083,.119],[s*.126,.137,.079]]);
+   }
+   orb(plate,pale,0,-.055,.153,.057,.05,.069);
+   orb(plate,black,0,-.047,.218,.026,.014,.012);
+   cord(plate,red,.004,[[-.036,-.077,.196],[0,-.086,.205],[.036,-.077,.196]])
+ }else if(type==='beetle'||type==='ram'){
+   const stag=type==='beetle';
+   for(const s of sides){
+     const pts=stag?[[.076,.067,.014],[.177,.153,.055],[.17,.243,.057],[.109,.317,.042],[.042,.368,.041]]:
+       [[.086,.041,.006],[.179,.133,.02],[.261,.087,.013],[.263,-.024,.03],[.207,-.079,.093],[.162,-.035,.133],[.21,.008,.158]];
+     const horn=group(plate);horn.scale.x=s;
+     sweep(horn,stag?gold:pale,pts,stag?.049:.068);
+     if(stag){
+       for(const [x,y] of [[.175,.18],[.161,.24]])sweep(horn,gold,[[x,y,.055],[x-.05,y+.018,.051],[x-.095,y+.059,.05]],.026);
+       orb(plate,black,.091*s,-.01,.113,.05,.078,.056).rotation.z=-s*.31;
+       orb(plate,ice,.089*s,.011,.167,.019,.034,.009).rotation.z=-s*.35
+     }else orb(plate,gold,s*.108,.052,.025,.068,.067,.066)
+   }
+   if(stag)cord(plate,gold,.009,[[0,-.097,.135],[0,.038,.161],[0,.122,.094],[0,.151,.01]]);
+   else{orb(plate,pale,0,-.057,.152,.048,.084,.042);orb(plate,black,0,-.087,.19,.03,.015,.007)}
+ }else if(type==='moth'||type==='koi'){
+   for(const s of sides){
+     const fin=group(root,.09*s,0,.004),moth=type==='moth';
+     if(moth){
+       for(const sign of sides){
+         const lobe=group(fin);lobe.rotation.z=-s*(sign>0?.88:2.09);
+         const size=sign>0?.255:.166;
+         feather(lobe,black,size,.086);orb(lobe,jade,0,size*.61,.015,.067,.076,.014);
+         orb(lobe,gold,0,size*.66,.028,.042,.043,.008);
+         orb(lobe,black,0,size*.66,.034,.029,.03,.007);
+         orb(lobe,pulse,.007,size*.69,.04,.009,.011,.004)
+       }
+       cord(plate,gold,.005,[[s*.028,.09,.063],[s*.036,.196,.024],[s*.108,.244,.021]]);
+       orb(plate,gold,s*.108,.244,.021,.013,.017,.012)
+     }else{
+       for(let j=0;j<7;j++){
+          const blade=group(fin);blade.rotation.z=-s*(.44+j*.256);
+          feather(blade,j%2?red:gold,.228-.016*j,.041)
+       }
+       orb(plate,pale,s*.083,.019,.123,.063,.065,.051);
+       orb(plate,black,s*.083,.019,.163,.044,.047,.023);
+       orb(plate,gold,s*.079,.033,.183,.016,.013,.006);
+       cord(plate,gold,.005,[[s*.027,-.061,.174],[s*.105,-.135,.171],[s*.189,-.151,.119],[s*.214,-.103,.11]])
+     }
+     batch(fin);parts.push(t=>fin.rotation.y=s*(.23+.245*sin(3*t)))
+   }
+   if(type==='koi'){ring3(plate,gold,.029,.01,0,-.063,.168);orb(plate,black,0,-.063,.165,.022,.022,.012)}
+ }else if(type==='medusa'){
+   const hood=group(root,0,.048,0);
+   shell(hood,jade,[[0,.254,.228],[.048,.236,.21],[.122,.186,.179],[.166,.112,.123],[.195,.003,.004]],48,(v,c,s,i,a)=>{if(i===0)v.y+=.017*cos(12*a)});
+   for(let i=0;i<12;i++){
+     const a=i*PI/6,x=sin(a),z=cos(a);
+     cord(hood,ice,.008,[[0,.198,0],[.125*x,.16,.13*z],[.219*x,.086,.2*z],[.252*x,.017,.228*z]]);
+     orb(hood,pulse,.247*x,.015,.225*z,.012,.011,.012)
+   }
+   for(const s of sides)for(let j=0;j<3;j++){
+     const tent=group(root,s*(.146+j*.048),.054,.139-.067*j);
+     cord(tent,j===1?ice:pulse,.009,[[0,0,0],[.016*s,-.136,.011],[-.009*s,-.203,.06],[.022*s,-.306-j*.037,.037]],18);
+     orb(tent,ice,.022*s,-.306-j*.037,.037,.019,.034,.017);
+     parts.push(t=>tent.rotation.z=s*(.077+.114*sin(2.56*t+j)))
+   }
+   batch(hood);parts.push(t=>hood.rotation.y=.21*sin(t*1.26))
+ }else if(type==='coil'){
+   for(const s of sides){
+     const post=group(plate,.091*s,.034,0);post.rotation.z=-s*.85;
+     rod(post,black,.031,[0,0,0],[0,.246,0]);
+     for(let i=0;i<7;i++)ring3(post,i%2?pulse:gold,.054,.011,0,.062+i*.027,0,true);
+     orb(post,ice,0,.273,0,.052,.057,.052);
+     orb(post,pulse,0,.275,.034,.038,.04,.029)
+   }
+   for(let j=0;j<3;j++)ring3(plate,j===1?pulse:gold,.157,.01,0,.076-j*.048,.007,true)
+ }else if(type==='peacock'||type==='bloom'){
+   const bird=type==='peacock';
+   const fan=group(root,0,bird?.042:.005,-.047);
+   if(bird){
+     for(let i=-5;i<=5;i++){
+       const frond=group(fan);frond.rotation.z=i*.297;
+       const len=.297-.017*abs(i);
+       feather(frond,jade,len,.045);
+       for(const [color,r,z] of [[gold,.033,.016],[black,.023,.023],[ice,.014,.03]])orb(frond,color,0,len*.76,z,r,1.35*r,.008)
+     }
+     sweep(plate,gold,[[0,.004,.15],[0,-.047,.21],[0,-.097,.192]],.037)
+   }else{
+     for(let j=0;j<2;j++)for(let i=0;i<13;i++){
+       const lobe=group(fan);lobe.rotation.z=(i+.5*j)*TAU/13;
+       const petal=orb(lobe,j?red:gold,0,j?.153:.196,j?.062:.014,j?.068:.061,j?.103:.097,.035);
+       petal.rotation.x=.226;
+       cord(lobe,j?gold:red,.004,[[0,.101,.093],[.012,.16,.104],[0,.212,.108]],8)
+     }
+   }
+   batch(fan);parts.push(t=>fan.rotation.z=bird?.127*sin(t*2.2):.41*t)
+ }else if(type==='beacon'){
+   orb(plate,black,0,0,0,.159,.162,.153);
+   for(const s of sides){
+     ring3(plate,gold,.174,.016,0,s*.124,0,true);
+     ring3(plate,red,.167,.012,0,s*.157,0,true)
+   }
+   shell(plate,jade,[[.121,.214,.214],[.148,.211,.211],[.205,.084,.084],[.217,.014,.014]],32);
+   orb(plate,gold,0,.224,0,.026,.026,.026);
+   for(let j=0;j<10;j++){
+      const a=j*PI/5;
+      rod(plate,gold,.008,[.174*cos(a),-.131,.174*sin(a)],[.174*cos(a),.13,.174*sin(a)])
+   }
+   const lantern=group(root);
+   orb(lantern,glow,0,.005,0,.162,.089,.162);
+   for(const s of sides){
+      orb(lantern,red,.12*s,0,0,.046,.108,.147);
+      orb(lantern,gold,0,.007,s*.16,.061,.065,.014)
+   }
+   batch(lantern);parts.push(t=>lantern.rotation.y=1.53*t)
+ }else if(type==='cog'){
+   orb(plate,black,0,0,0,.139,.161,.146);
+   timepiece(plate,0,.155,.127,9);
+   for(const s of [0,-1,1]){
+     const gear=group(root,.211*s,s?-.052:0,s?.131:.162),r=s?.059:.154,m=s?silver:gold;
+     ring3(gear,m,r,.015,0,0,0);
+     if(s)orb(gear,black,0,0,0,.054,.054,.009);
+     for(let i=0;i<(s?10:20);i++){
+       const spoke=group(gear);spoke.rotation.z=i*PI/(s?5:10);
+       box(spoke,m,0,r+.009,0,s?.024:.031,.039,.029);
+       if(s&&!(i%2))rod(spoke,m,.006,[0,0,.014],[0,r,.014])
+     }
+     batch(gear);parts.push(t=>gear.rotation.z=t*(s?-1.37:.685))
+   }
+ }else if(['arrow','steel','copper'].includes(type)){
+   const paint=type==='steel'?ice:type==='copper'?gold:red;
+   for(const s of sides){
+     const crown=group(plate,.087*s,.032,-.041);
+     crown.rotation.z=-s*(type==='arrow'?.37:1.13);
+     for(let i=0;i<3;i++){
+       const ridge=group(crown);ridge.rotation.z=-s*i*.29;
+       feather(ridge,i===1?pale:paint,(type==='arrow'?.219:.149)-i*.019,.033)
+     }
+     cord(plate,paint,.015,[[0,-.067,.156],[.054*s,-.027,.155],[.11*s,.016,.099]]);
+     rod(plate,gold,.006,[.108*s,-.011,.112],[.063*s,-.098,.118])
+   }
+   if(type==='arrow')feather(group(plate,0,.085,.04),gold,.189,.042)
+ }else{
+   if(type==='peony')for(const s of sides)blossom(plate,.116*s,.047,.059,.079,red);
+   if(type==='wave'||type==='braid'||type==='drop')for(const s of sides){
+     for(let j=0;j<3;j++){
+       const fringe=group(root,s*(.107+j*.023),.047,.059);
+       cord(fringe,j===1?gold:accent,.009,[[0,0,0],[.03*s,-.089,.03],[.017*s,-.153,.057],[.039*s,-.22+.024*j,.096]]);
+       orb(fringe,type==='drop'?ice:red,.039*s,-.22+.024*j,.096,.018,.036,.019);
+       parts.push(t=>fringe.rotation.z=s*(.15+.14*sin(2.6*t+j)))
+     }
+   }
+   for(const s of sides){
+     cord(plate,accent,.014,[[s*.011,-.083,.143],[s*.06,-.066,.138],[s*.094,-.027,.117],[s*.116,.016,.084]]);
+     if(type==='stars')ring3(plate,gold,.047,.008,s*.052,.014,.148);
+     if(type==='candy')for(let j=0;j<4;j++)orb(plate,j%2?jade:red,s*(.095+j*.022),.028+j*.019,.121-j*.018,.026,.045,.018).rotation.z=-s*.61
+   }
+ }
+ batch(plate);
+ return {type,tick(t){for(const step of parts)step(reduced?0:t)}}
+}
+
 // Unoccupied runaway equipment. Wheel angle follows the arc travelled in metres.
 function looseWheels(k){
  const obj=group(scene),frame=group(obj),pram=k==='pram',wheels=[];
@@ -3818,7 +4008,7 @@ function visitor(kind,profile,mark){
    orb(chest,plain(0xffedc8),-.295,-.14,.134,.026,.026,.019)
  }
  const details=profile?regalia(profile,chest,skull,shoulderMat,coatMat,mark):null;
- if(kind==='effigy'||costumes.has(kind)&&kind!=='backstep')skull.userData.visage.visible=false;
+ const mask=faceProp(kind,skull,profile);
  const shadow=shade(human,0,0,0,1.05,.786,.64);
  const carryX=parcel?.182:cat?.102:aunt?.122:.182;
  const steam=aunt?Array.from({length:5},()=>pane(chest,plain(0xf3ecdb,{map:tex.soft,transparent:true,depthWrite:false,opacity:.3}),0,0,0,.061,.165)):[];
@@ -3880,10 +4070,10 @@ function visitor(kind,profile,mark){
   if(wind>0)chest.position.z+=.097*wind*smooth((t-2.8)/1.44);
   if(inside>=0)chest.rotation.y-=.217*smooth(inside/1.2);
   const signal=max(0,t-4.05),gesture=signal>0&&inside<0?sin(signal*6.15)*smooth(signal*6):0;
-  skull.rotation.y=.047*sin(t*2.53)-.085*swing+.22*sin(1.82*t)*move+((profile?.gesture||kind)==='shake'?.69*gesture:0);
+  skull.rotation.y=.047*sin(t*2.53)-.085*swing+.22*sin(1.82*t)*move+((profile?.gesture||kind)==='shake'?.3*gesture:0);
   skull.userData.expression(clock,move,t,inside,accel);
   skull.rotation.z=.018*cos(t*3)+walk.weight*.029;
-  skull.rotation.x=.073*move-.295*accel+.019*sin(clock*2.3)+((profile?.gesture||kind)==='nod'?.42*gesture:0);
+  skull.rotation.x=.073*move-.295*accel+.019*sin(clock*2.3)+((profile?.gesture||kind)==='nod'?.2*gesture:0);
   skull.rotation.y+=.49*turn;
   if(Night.pursuer(kind)){
     skull.rotation.y*=.26;
@@ -3893,6 +4083,7 @@ function visitor(kind,profile,mark){
   }
   if(platform?.pursuit)skull.rotation.y-=.64*platform.turn;
   if(details)details.animate(t,clock,show,wind);
+  mask?.tick(clock);
   const ask=smooth((t-3.87)/1.13)*(1-smooth(inside/.66));
   if(runner){
    for(const [i,s] of [-1,1].entries()){
@@ -3981,7 +4172,7 @@ function visitor(kind,profile,mark){
   shadow.position.set(hip.x,ground(hip.z)+.006,hip.z+.12);
   return {contactZ,tap:platform?.reach||0,z:hip.z,x:hip.x,step:Math.floor(walk.n),hip,walk,wind,dash,show}
  }
- return {obj:human,pose,bag,legs,skull,chest,grasp}
+ return {obj:human,pose,bag,legs,skull,chest,grasp,mask}
 }
 
 
@@ -4074,7 +4265,7 @@ function liquid(){
    })
  }
 }
-// Keep at most three full costumed rigs. Primitives, swatches, UV tiles and
+// Keep three rigs cached plus any visible overflow. Primitives, swatches, UV tiles and
 // common materials belong to the scene and survive character turnover.
 const recent=new Map(),support=[];
 let pinned=new Set();
@@ -4468,7 +4659,7 @@ async function init(){
 }
 function stats(){
  const v=active.skull?.userData.visage;
- return {actors:[active,...support].filter(x=>x?.chest&&x.obj.visible).map(x=>[x.obj.name,...x.chest.getWorldPosition(V()).toArray()]),contactZ:info.contactZ,dynamics,actor:!!active.obj.visible,hand:info.tap,wheel:info.wheel,manor:!!(manor&&entryHall.visible&&currentVisit?.night===1),rainUp:!!(reverse&&reverse.active),drive:info.wind,unfold:info.show,location:currentVisit?.night??1,stop:!!activeStop,faceTriangles:v?.visible?v.geometry.index.count/3:0,expression:v?.morphTargetInfluences.slice(),kind:entry,lookId,rigs:recent.size,gpu:renderer.info.memory.geometries,world:info.hip?.toArray(),calls:info.calls,triangles:info.triangles,quality,
+ return {mask:active.mask?.type||null,actors:[active,...support].filter(x=>x?.chest&&x.obj.visible).map(x=>[x.obj.name,...x.chest.getWorldPosition(V()).toArray()]),contactZ:info.contactZ,dynamics,actor:!!active.obj.visible,hand:info.tap,wheel:info.wheel,manor:!!(manor&&entryHall.visible&&currentVisit?.night===1),rainUp:!!(reverse&&reverse.active),drive:info.wind,unfold:info.show,location:currentVisit?.night??1,stop:!!activeStop,faceTriangles:v?.visible?v.geometry.index.count/3:0,expression:v?.morphTargetInfluences.slice(),kind:entry,lookId,rigs:recent.size,gpu:renderer.info.memory.geometries,world:info.hip?.toArray(),calls:info.calls,triangles:info.triangles,quality,
   feet:active?.legs.map(({foot,model})=>{const bb=new T.Box3().setFromObject(model,true);
    const local=new T.Box3(),inverse=foot.matrixWorld.clone().invert(),pt=V();
    model.traverse(m=>{
@@ -5101,37 +5292,20 @@ function timeAt(i){
   const minutes=level===2?(1372+(g?.bus?.index??i)*2)%1440:(1276+Math.floor(Math.min(501,batch?467+17*(batch-1)+i:467*i/Math.max(1,route.length-1))))%1440;
   return pad(Math.floor(minutes/60))+':'+pad(minutes%60)
 }
-const lines={sprint:'“楼下有人找您。”',sister:'“走廊的伞有人认领吗？”',rush:'脚步突然加快了！',bolt:'她正冲向门口！',
- rider:'“您好，外卖到了。”',parcel:'“麻烦您签收一下。”',uncle:'“楼上是不是漏水了？”',
- aunt:'“趁热喝，碗明天再还。”',cat:'“有人在找这只猫吗？”',electric:'“物业的，来看看电闸。”',
- umbrella:'“谢谢你借我伞。”',landing:'外面只有雨声。'
-};
-Object.assign(lines,{
-  mirrorMan:lines.landing,mirrorShoes:lines.landing,tracks:lines.landing,pram:'车轮在转。',bicycle:'车铃响了一声。',redEcho:lines.umbrella,
-  peony:lines.landing,canvas:lines.landing,oxford:lines.landing,
-  fakeA1:lines.aunt,leak:lines.rider,laces:lines.rider,
-  nod:'“看，我在摇头。”',shake:'“看，我在点头。”',wrongCat:'“我手里这把伞还给你。”',wrongParcel:'“有人在找我抱的猫吗？”',
-  wrongUmbrella:'“我端了碗热汤来。”',wrongElectric:'“我提着的花盆放哪儿？”',
-  wrongAunt:'“我端着一盘苹果呢。”',wrongRider:'“我拎着您的新雨靴。”'
-});
-
 const captions={rush:'冲向门口的男人',bolt:'突然起跑的来客',
   mirrorMan:'水里站着谁',mirrorShoes:'水里的红鞋',tracks:'一路走来的脚印',pram:'无人推车',bicycle:'无骑手单车',redEcho:'多出来的鞋影',
   peony:'门垫上的绣花鞋',oxford:'一双棕皮鞋',canvas:'无人认领的球鞋',
   fakeA1:'送汤时的脚步',laces:'拖地的鞋带',leak:'破了的餐袋',
-  nod:'说摇头却点头',shake:'说点头却摇头',wrongCat:'猫和雨伞',wrongParcel:'纸箱里的疑问',wrongUmbrella:'热汤去哪了',
-  wrongElectric:'花盆还是工具箱',wrongAunt:'苹果和汤碗',wrongRider:'袋里的餐盒'
 };
 const sampleOf={mirrorMan:'landing',mirrorShoes:'landing',tracks:'landing',pram:'landing',bicycle:'landing',redEcho:'umbrella',peony:'landing',oxford:'landing',canvas:'landing',fakeA1:'aunt',laces:'rider',leak:'rider',...Night.normal};
 
 for(const [kind,[title]] of Object.entries(NightCast.forms)){
   const rig=NightCast.profiles.find(p=>p.kind===kind).rig;
   captions[kind]=title;sampleOf[kind]=rig;
-  lines[kind]=Night.pursuer(kind)?title+'直冲门内！':kind==='stair'?'脚步从楼下冲上来了！':lines[rig]
 }
-const speechOf=(v,k)=>v.profile&&!Night.normal[k]&&!Night.runs(k)?v.profile.line:lines[k];
+const normalNote=v=>v?.profile?'能看清自然人脸，可以请进。':'门外没人，地面也没有多余的痕迹。';
 const reasonFor=v=>{
-  const r=NightCast.reason(v)||Night.clues[v.kind]||'';
+  const r=Night.clues[v.kind]||'';
   return v.night===2?r.replace(/门垫/g,'踏板'):r
 };
 const lowDetails=['mirrorMan','mirrorShoes','tracks','pram','bicycle','redEcho','peony','canvas','oxford','laces','fakeA1'];
@@ -5249,14 +5423,13 @@ function browse(change=0){
   set('heading','访客手记');
   set('entry',p?p.name:captions[kind]);
   set('stamp',pad(position+1)+' / '+pad(count));
-  set('note',(comparing?lines[key]:speechOf(visit,key))+'\n'+(comparing?(key==='landing'?'门外确实没人，直接关门或等待都不影响人数。':'正常来访，可以点「请进」或等对方进门。'):reasonFor(visit)));
+  set('note',comparing?normalNote(visit):reasonFor(visit));
   set('compare',comparing?'返回异常现场':'对照正常来访');
   let sample=visit;if(comparing&&Night.rolling(kind))sample=Night.pace('landing',2,()=>.5);
   if(p&&comparing){
     const normal=NightCast.cast[p.night-1].good.find(a=>a.rig===p.rig);
-    sample=Night.pace(normal.kind,p.night,()=>.5,normal,seen?.roll??0);sample.mark={...visit.mark,shown:visit.mark.value}
+    sample=Night.pace(normal.kind,p.night,()=>.5,normal,seen?.roll??0)
   }
-  if(comparing&&sample.profile)set('note',speechOf(sample,sample.kind)+'\n'+(sample.profile.gesture?'说辞与动作相符。':'实物与说辞相符。')+'肩边没有逆雨。');
   $('paper').src=Art.imageURL(comparing&&sample.profile?sample.kind:key,sample);$('paper').alt=captions[kind];
   $('paper').style.objectPosition='50% '+(lowDetails.includes(kind)?'88%':kind==='leak'?'65%':'25%');
   visible('previous',count>1);visible('following',count>1)
@@ -5307,10 +5480,6 @@ function updateHud(){
   const pressure=watch?(burst?.56+.36*Math.min(1,g.age-g.visit.cue):.52*Math.max(0,1-g.remaining/2)):pounding?Math.min(.86,impact.kick*.56+.22):0;
   $('tension').style.opacity=pressure.toFixed(2);
   const v=g.visit;
-  // A target is needed only for a comparison puzzle. Never print the result.
-  const ref=watch&&!quiet&&v.mark?.value?({4:'✿ × ',5:'◷ ',6:'◉ × '})[v.mark.rule]:'';
-  visible('reference',!!ref);
-  if(ref)set('reference',ref+v.mark.value+(v.mark.rule===5?' 点':''));
   const canInvite=Night.canInvite(g);
   const trailing=g.members&&g.part+1<g.members.length;
   const defer=trailing&&['approach','entering'].includes(g.phase)&&!Night.danger(g.visit)&&!g.shutNext;
@@ -5321,11 +5490,6 @@ function updateHud(){
   if($('action').getAttribute('aria-label')!==label)$('action').setAttribute('aria-label',label);
   if(watch){
     const running=burst;
-    const comparison=v.profile?.gesture||/^(nod|shake|wrong(Cat|Rider|Aunt|Electric|Parcel|Umbrella))$/.test(v.kind);
-    // The same short quotes are also used for matching, genuine deliveries.
-    const hasLine=comparison||v.profile&&!v.profile.odd&&['cat','umbrella','parcel','electric','rider','aunt'].includes(v.kind);
-    const quote=!quiet&&hasLine&&g.age>=v.wait&&g.age<v.wait+2.3?speechOf(v,Night.face(g)):'';
-    set('message',quote);
     $('controls').classList.toggle('running',running);
     const limit=quiet?g.visit.emptyTime:g.visit.limit,remaining=quiet?limit-g.age:g.remaining;
     $('line').style.setProperty('--lock',100*Night.lock/limit+'%');
@@ -5333,7 +5497,7 @@ function updateHud(){
     $('timer').classList.toggle('urgent',remaining<=2);
     $('timer').classList.toggle('end',remaining<=1);
     set('sec',(Math.ceil(Math.max(0,remaining)*10)/10).toFixed(1))
-  }else set('message','')
+  }
 }
 function panel(cap,title,body,label,cb,result=false){
   Ledger.hide();
@@ -5386,7 +5550,7 @@ function pause(){
 function guide(){
   if(!loaded)return;
   visible('front',false);
-  panel('夜 班 须 知','接待九人','每夜接待 9 人，放进一个异常就失守。\n请进只放行最前面一人。有人同行时，\n可接着请进，或关门拦下剩下的人。\n误关不减人数，空门不计分。\n\n看清实物和说辞。肩边逆雨、异常装置、\n无人滑行的车或压肩直冲，都要关门。\n核对花、时针或灯的数量，以角标为准。\n\n给落锁留 0.32 秒。门锁好后无需连按。\n选夜里的同行试乘不改存档。',primary(),continueStory)
+  panel('夜 班 须 知','接待九人','每夜接待 9 人，放进一个异常就失守。\n请进只放行最前面一人。有人同行时，\n可接着请进，或关门拦下剩下的人。\n误关不减人数，空门不计分。\n\n看脸就能判断。普通人露出自然人脸，\n面具或奇异头罩要关门。快慢不分好坏。\n无人时留意鞋、倒影、脚印和滑来的空车。\n\n给落锁留 0.32 秒。门锁好后无需连按。\n选夜里的同行试乘不改存档。',primary(),continueStory)
 
   $('sheet').className='help';visible('preferences',true)
 }
@@ -5448,20 +5612,19 @@ const previewCast=['2R07','4X07','6R08','1X07','1R01','1X01','3X06','5X07','7X05
 let shot=0,shotAge=0;
 // Each pair uses the same rule target, camera, progress through the walk
 // and illumination. No discovery, sound trigger or checkpoint is generated.
-const studyOrder=[...new Set(['rooster','stag','ivory','obsidian','backstep','pram','bicycle','owl','hare','heron','leak','laces','fakeA1','wrongMark','nod','shake','wrongCount','wrongTurn','wrongParcel','redEcho','rush','gang','hunter',...Object.keys(Night.clues)])];
+const studyOrder=[...new Set(['wrongRider','wrongParcel','wrongCat','wrongUmbrella','wrongElectric','wrongAunt','nod','shake','wrongMark','wrongCount','wrongTurn','rooster','stag','ivory','obsidian','backstep','pram','bicycle','owl','hare','heron','leak','laces','fakeA1','redEcho','rush','gang','hunter',...Object.keys(Night.clues)])];
 let lesson=-1,regular=false;
 function lessonUi(on){
  $('tour').classList.toggle('studying',on);visible('lesson',on);visible('swap',on);visible('stopName',!on)
 }
 function showPair(i,good=false){
  lesson=(i+studyOrder.length)%studyOrder.length;regular=good;
- const key=studyOrder[lesson],preferred={wrongMark:4,wrongCount:4,wrongTurn:5,stag:2,twin:7};
+ const key=studyOrder[lesson],preferred={wrongMark:4,wrongCount:6,wrongTurn:5,stag:2,twin:7};
  const p=NightCast.profiles.find(p=>p.kind===key&&(!preferred[key]||p.night===preferred[key]));
  const n=p?.night||(Night.rolling(key)?2:1),ref=Night.pace(key,n,()=>.5,p,4),c=NightCast.cast[n-1];
- const base=p&&c.good.find(a=>a.rig===p.rig&&(key!=='shake'||a.gesture==='shake'));
+ const base=p&&c.good.find(a=>a.rig===p.rig);
  const v=good?Night.pace(base?.kind||'landing',n,()=>.5,base,4):ref;
  if(good&&base){
-    v.mark={...ref.mark,shown:ref.mark.value};
     if(Night.runs(key))Night.score(v,'dash')
  }
  mode='tour';g=Night.begin(v);g.phase='watch';shotAge=0;
@@ -5469,8 +5632,7 @@ function showPair(i,good=false){
  set('tourName','来客对照　'+(lesson+1)+' / '+studyOrder.length);
  set('swap',good?'切换至异常':'切换至正常');
  set('example',good?'正常　·　'+(base?.name||'门外无人'):'异常　·　'+(captions[key]||p.name));
- const target=NightCast.prompt(v);
- const diff=good?(!base?'门外没人，地面也没有多余的痕迹。':v.mark.value?target+'，胸前标记与要求一致。':base.gesture?base.line+'动作与说辞一致。':Night.runs(key)?'快步赶来，到门前会放慢，没有逆雨。':base.line+'肩边没有逆雨。'):reasonFor(v);
+ const diff=good?normalNote(v):reasonFor(v);
  set('explain',diff);tourFrame(0)
 }
 function showStop(i){
@@ -5660,7 +5822,6 @@ function advance(dt){
     const shut=g.shutNext;
     g=Lineup.advance(g);events.clear();checkpoint();
     if(shut)act();
-    else if(g.visit.mark?.rule===6)Foley.play('knock');
     return
   }
   const age=g.age,kind=g.visit.kind;
@@ -5694,9 +5855,6 @@ function advance(dt){
     }
     if(kind==='tracks')for(let i=0;i<5;i++)once('wetStep'+i,age>=.24+.51*i,'soft');
     if(kind==='leak')for(let i=0;i<10;i++)once('drip'+i,shown>=.576+.714*i,'drop')
-  }
-  if(g.phase==='watch'&&g.part>0&&g.visit.mark?.rule===6){
-    g.visit.taps.slice(1).forEach((at,i)=>once('extraBeat'+i,age>=at,'knock'))
   }
   if(g.phase==='opening'&&g.bus&&Transit.byWindow(g.visit))once('backstep',age>.355,'soft');
   if(g.phase==='entering'){
