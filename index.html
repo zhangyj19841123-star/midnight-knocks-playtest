@@ -997,14 +997,15 @@ function head(parent,key,skin){
      const i=rim[k],x=vs[i*3],y=vs[i*3+1],z=vs[i*3+2],a=(k-7)*TAU/36;
      const side=-sin(a),top=cos(a),up=cap((top+.07)*1.26),q=min(1,j/6),back=cap((j-6)/7);
      const spread=.083+(fluffy?.013:bob?.009:.002),lift=fluffy?.139:.129;
-     const X=lerp(x,side*spread*width,q),Y=lerp(y,.013+top*(top>=0?lift-.013:.105),q);
-     const Z=lerp(z,-.034,q*q*.68+q*.32);
+     const wave=fluffy?.0026*sin(a*14+q*2):.0007*sin(7*a);
+     const X=lerp(x,side*(spread+up*.012+wave)*width,q),Y=lerp(y,.013+top*(top>=0?lift-.013+wave+.02*side*side:.105),q);
+     const Z=lerp(z,-.034,q*q*.68+q*.32)+up*.021*sin(q*PI);
      const cover=cos(back*PI/2);
      const sx=cx+side*hp*9600,sy=cy-(top>0?top*(cy-185):top*3900);
      const shade=1-back*.66-q*.19*(1-up);
      next.push(vs.length/3);
      push([X*cover,lerp(.019,Y,cover),Z-.089*sin(back*PI/2)],
-       lerp(f[i][0],sx,q*up),lerp(f[i][1],sy,q*up),shade)
+       lerp(f[i][0],sx,q*smooth(up+.2)),lerp(f[i][1],sy,q*min(1,up+.21)),shade)
    }
    for(let k=0;k<36;k++){const l=(k+1)%36;ix.push(prev[l],prev[k],next[k],prev[l],next[k],next[l])}
    prev=next
@@ -1036,7 +1037,7 @@ function head(parent,key,skin){
    cord(ear,skin,.003,[[s*.004,.014,.009],[s*.009,.009,.013],[s*.007,-.004,.015],[0,-.012,.012]],7)
  }
  const locks=shine(hair,14,0x171613);
- orb(h,locks,0,.028,-.065,.085*width,.099,.062);
+ orb(h,locks,0,.021,-.065,.077*width,.093,.062);
  if(key==='rider'){
    const yellow=shine(0xb98424,33,0x908065);
    shell(h,yellow,[[.058,.107,.124],[.07,.11,.128],[.098,.105,.121],[.134,.087,.104],[.156,.058,.071],[.166,.03,.038],[.168,.001,.001]],42);
@@ -1046,14 +1047,8 @@ function head(parent,key,skin){
  }else{
    if(id===4)orb(h,locks,0,.062,-.121,.067,.059,.067);
    if(id===8)for(let s of [-1,1])orb(h,locks,s*.069,-.011,-.035,.029,.114,.062);
-   for(let s of [-1,1])orb(h,locks,s*(fluffy?.071:.066)*width,.051,-.038,fluffy?.023:.014,.055,.046);
-   if(id===2||id===6||id===8||id===4){
-      orb(h,locks,0,.07,-.057,id===2?.095:.088,.067,.072);
-   }
-   if(fluffy)for(let i=0;i<36;i++){
-      const a=i*PI*2/27;
-      orb(h,locks,.078*sin(a),.077+.009*sin(5*a),-.061+.045*cos(a),.018,.026,.022)
-   }
+   // Fit the nape within the head silhouette. Textured bands define both temples.
+   if(fluffy)orb(h,locks,0,.067,-.059,.085,.065,.067)
  }
  batch(h);return h
 }
